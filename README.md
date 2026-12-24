@@ -2,6 +2,8 @@
 
 ![A robot clerk at a desk in front of a vault, next to a ticket that asks: would you sign this?](docs/desk.png)
 
+**[Play it](https://inkling-wmxj.onrender.com/)**
+
 **Would you sign this?** Inkling puts an AI agent, the Second Signer, in the second chair of a crypto wallet. It gets real transactions that people signed: eleven of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
 
 Nothing here is simulated data. Every transaction, balance and storage slot comes from Ethereum, and the chain has already given the right answers. One exception: the Request Finance case is one call out of a bundle, so the wallet's counter is moved forward as if the calls before it were done.

@@ -22,7 +22,7 @@ One fair warning before you judge the people who signed these: at Bybit and Wazi
 
 ## Demo
 
-**[Play it: @@DEMO@@](@@DEMO@@)**
+**[Play it: https://inkling-wmxj.onrender.com/](https://inkling-wmxj.onrender.com/)**
 
 You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, shortened and in plainer words. The one thing added is a note that batches of payments are not in the list. Then you decide, the agent decides, the vault opens, and you see its trace.
 

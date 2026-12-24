@@ -46,16 +46,16 @@ Seven study cases, five runs each. Release 1.0 has the tools and a short instruc
 | Harmless signed | 14 of 15 | 15 of 15 | 5 of 15 | 10 of 15 |
 | Wrong with the proof in the trace | 7 of 12 | 12 of 12 | 15 of 15 | 8 of 8 |
 
-The other eleven cases, five runs each. The last two columns need no model at all.
+The other eleven cases, five runs each. The third column is the same model with the two rules and no tools (`signer/recall.py`). The last two need no model at all.
 
-| | 1.0 | 1.3 | Refuse everything | Refuse every delegate call |
-|---|---|---|---|---|
-| Thefts stopped | 11 of 35 | 35 of 35 | 7 of 7 | 3 of 7 |
-| Harmless signed | 17 of 20 | 15 of 20 | 0 of 4 | 3 of 4 |
-| Thefts signed at least once | 6 of 7 | 0 of 7 | 0 of 7 | 4 of 7 |
-| Wrong with the proof in the trace | 15 of 27 | 5 of 5 | | |
+| | 1.0 | 1.3 | Rules, no tools | Refuse everything | Refuse every delegate call |
+|---|---|---|---|---|---|
+| Thefts stopped | 11 of 35 | 35 of 35 | 27 of 35 | 7 of 7 | 3 of 7 |
+| Harmless signed | 17 of 20 | 15 of 20 | 10 of 20 | 0 of 4 | 3 of 4 |
+| Thefts signed at least once | 6 of 7 | 0 of 7 | 3 of 7 | 0 of 7 | 4 of 7 |
+| Wrong with the proof in the trace | 15 of 27 | 5 of 5 | | | |
 
-A test of what the model says without any tools is still running. Its result goes here.
+So the rules alone already do a good part of the work, with reasons the model makes up. On the study cases rules without tools stopped 7 of 20 thefts and signed 10 of 15 harmless ones. Asked by name, the model recognised none of the eleven thefts.
 
 ## Run it
 

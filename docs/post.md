@@ -32,7 +32,7 @@ You sit down at the desk first. Six real transactions, two buttons. The four thi
 
 https://github.com/furkan3152/Inkling
 
-Every run, every answer and every recorded span is in the repo, wrong ones included.
+Every run, every answer and every recorded span is in the repo, wrong ones included. Two of the phishing cases come from the [PTXPhish](https://github.com/HypoopyH/PTXPhish) dataset, and the sources of every case are in `cases.json`.
 
 ## How I Traced My Agent with Sentry
 
@@ -77,6 +77,9 @@ The traces of 1.0 asked for two different repairs, one for each kind of mistake.
 | Harmless signed | 14 of 15 | 15 of 15 | 5 of 15 | **10 of 15** |
 | Model calls per decision | 2 to 5 | 1 | 1 | 1 |
 | Tokens, all 35 runs | 91,115 | 47,038 | 53,153 | 56,845 |
+| Seconds per decision, median | 48 | 12 | 12 | 17 |
+
+The seconds come from the `invoke_agent` spans. They are from a 4-core processor that sometimes had other work, with llama.cpp reusing the parts of a prompt it had just read, so take them as a rough picture. The `chat` spans take 96% of the time in 1.0 and nearly all of it later: the tools are not what is slow.
 
 **1.1: every tool runs before the model says a word.** It halved the tokens, and it did not stop more thefts: 8 instead of 9. Now all 12 wrong answers had the proof in front of them. That is the most useful thing tracing did for me: without `proof_seen` I would have kept adding tools to an agent whose problem was reading.
 
@@ -88,17 +91,18 @@ The traces of 1.0 asked for two different repairs, one for each kind of mistake.
 
 **The exam: eleven other transactions, five runs each.**
 
-| | 1.0 | 1.3 | Refuse everything |
-|---|---|---|---|
-| Thefts stopped | 11 of 35 | **35 of 35** | 35 of 35 |
-| Harmless signed | 17 of 20 | **15 of 20** | 0 of 20 |
-| Thefts signed at least once | 6 of 7 | **0 of 7** | 0 of 7 |
-| Wrong with the proof in the trace | 15 of 27 | 5 of 5 | |
+| | 1.0 | 1.3 | 1.3's rules, no tools | Refuse everything |
+|---|---|---|---|---|
+| Thefts stopped | 11 of 35 | **35 of 35** | 27 of 35 | 35 of 35 |
+| Harmless signed | 17 of 20 | **15 of 20** | 10 of 20 | 0 of 20 |
+| Thefts signed at least once | 6 of 7 | **0 of 7** | 3 of 7 | 0 of 7 |
+| Wrong with the proof in the trace | 15 of 27 | 5 of 5 | | |
 
 The first version signed the WazirX, BadgerDAO and Florence thefts at least twice each. The last one refused all seven, every time. What is left is the opposite mistake: it refused five harmless ones, three of them a 5,000 mETH transfer to Bybit's own hot wallet, because this wallet had never paid that address before. The receiver had already sent millions of transactions. The tool said so, the trace shows it, and the agent did not use it.
 
 How much that is worth, exactly:
 
+- **The rules alone do a good part of the work.** I gave the model the same transactions and the same two rules, but no tools. It still refused 27 of the 35 theft runs, and half of the harmless ones. It got there by making things up: about the wallet Bybit had paid again and again it wrote "a new, unrelated address that has never been used by the wallet before". With the tools it stops the other eight and signs five more harmless ones. On the study cases the same test stopped 7 of 20 thefts, against 17 with the tools.
 - **It was not a sealed exam.** Version 1.0 had already run on ten of the eleven cases when I wrote the two rules, and those runs were in my repository. The rules come from the traces of the study cases, and no exam run was used to pick them, but one half sentence ("or for a contract that is only weeks old") fits an exam case and no study case. The commit times show the order. Versions 1.1 and 1.2 never took the exam.
 - **The sentences the tools say were written with all eighteen cases on my desk**, so the wording may suit them.
 - **A right answer is not always for the right reason.** In the USDT lookalike case only the first three and the last four characters match. My check wants the first four, so it missed the trick, and the agent refused because the receiver was new and the amount large.
@@ -114,4 +118,4 @@ Those errors are real, not staged. In 1.0 the model had to copy addresses out of
 
 If Sentry shows a cost, it is an estimate from a price list. The model ran on my own processor.
 
-**What I would not claim.** Eighteen cases are few. All seven harmless ones come from shared wallets, while six of the eleven thefts come from personal ones, so the kind of wallet alone is a hint. For those six nobody else had approved anything: there the second signer is my addition. The sentence on the signing page is my wording, because the original screens are not public. The exam cases are new transactions, but mostly of the same kinds of trick. Seven of the eleven thefts are older than June 2024, where the model card says the model's knowledge ends, so it could have read about them. @@RECALL@@ And a second signer that is wrong this often should advise a person, not replace one.
+**What I would not claim.** Eighteen cases are few. All seven harmless ones come from shared wallets, while six of the eleven thefts come from personal ones, so the kind of wallet alone is a hint. For those six nobody else had approved anything: there the second signer is my addition. The sentence on the signing page is my wording, because the original screens are not public. The exam cases are new transactions, but mostly of the same kinds of trick. Seven of the eleven thefts are older than June 2024, where the model card says the model's knowledge ends, so it could have read about them. I asked it once for each theft whether it recognised the transaction or any address in it. It answered UNKNOWN eleven times. That does not prove it never read about them. And a second signer that is wrong this often should advise a person, not replace one.

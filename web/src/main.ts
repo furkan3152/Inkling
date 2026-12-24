@@ -37,7 +37,7 @@ const button = (kind: string, name: Icon, label: string, onclick: () => void) =>
 /** The picture always fills its place. Beside the ticket on a wide screen, above it on a phone. */
 function fit(): void {
   const { innerWidth: w, innerHeight: h } = window;
-  const stacked = w < h || w <= 760;
+  const stacked = w < h || w <= 640;
   const view = stacked || w / h < 1.5 ? 'tall' : 'wide';
   document.body.classList.toggle('stacked', stacked);
   document.body.classList.toggle('narrow', !stacked && view === 'tall');
@@ -49,14 +49,17 @@ function fit(): void {
   // whole pixels, unless they are too small to be seen
   if (scale * devicePixelRatio < 4) scale = Math.ceil(scale * devicePixelRatio) / devicePixelRatio;
   const left = (free.w - pw * scale) * (view === 'tall' ? 0.5 : 0.12);
-  const top = (free.h - ph * scale) * (stacked ? 0.8 : 0.7);
+  const top = (free.h - ph * scale) * (stacked ? 0.8 : 0.85);
   const { style } = $('scene');
   Object.assign(style, { width: `${pw * scale}px`, height: `${ph * scale}px`, left: `${left}px`, top: `${top}px` });
   $('room').style.height = `${free.h}px`;
   $('tools').style.cssText = `--u:${scale}px;left:${left}px;top:${top}px`;
   [...$('tools').children].forEach((node, i) => {
     const [x, y] = room.spot(TOOLS[i]!);
-    (node as HTMLElement).style.cssText = `left:${Math.max(x! * scale, 52 - left)}px;top:${y! * scale}px`;
+    // a very wide or very small window cuts the edge of the desk, the labels stay in sight
+    const half = (node.firstElementChild as HTMLElement).offsetWidth / 2 + 8;
+    const lowest = free.h - top - (node as HTMLElement).offsetHeight / 2 - (stacked ? 8 : 5) * scale - 8;
+    (node as HTMLElement).style.cssText = `left:${Math.min(Math.max(x! * scale, half - left), (stacked ? w : $('ticket').getBoundingClientRect().left) - half - left)}px;top:${Math.min(y! * scale, lowest)}px`;
   });
 }
 addEventListener('resize', fit);

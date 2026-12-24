@@ -57,11 +57,9 @@ The agent ran on a machine without a Sentry project. The SDK wrote the same span
 
 One attribute turned out to matter more than all others: **`signer.proof_seen`**. For each case I wrote down beforehand which tool shows the fact that gives the transaction away, and what that fact is. The span says whether a tool ever returned it. So "wrong" splits into two very different things: *it never looked*, and *it looked and did not understand*.
 
-![Trace of a Bybit run in release 1.0: a chat span, one decode_call tool span, and a second chat span, 24 seconds in all](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/1-bybit-first-version.png)
+![Sentry's waterfall of a Bybit run in release 1.0: a chat span, one decode_call tool span, and a second chat span, 24 seconds in all](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/1-bybit-first-version.png)
 
 *One Bybit run of version 1.0. A single tool call, then the answer: SIGN.*
-
-About the pictures: they are from Sentry Local, the viewer that belongs to Sentry's CLI, loaded with the same recorded spans that I sent to my Sentry project. The totals further down come from the project itself.
 
 ## What the Traces Showed
 
@@ -77,13 +75,13 @@ It never pressed simulate. The simulation shows this harmless looking call swapp
 
 *It looked and did not understand.* In a third Bybit run it did simulate, the swapped slot is right there in the tool span, and the next `chat` span says "It writes to storage slots, maybe ownership change. It's a safe transfer." Then it signed. Of 12 wrong answers, **7 already had the proof in the trace.**
 
-![The simulate span: gen_ai.tool.call.result lists storage_written_in_your_wallet, slot 0x0 changes from 0x34cf… to 0xbdd0…](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/2-simulate-result.png)
+![The simulate span in Sentry: its output lists storage_written_in_your_wallet, slot 0x0 changes from 0x34cf… to 0xbdd0…](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/2-simulate-result.png)
 
 *The tool span. Slot 0x0 is the program the wallet runs, and it changes.*
 
 ![The next chat span: "It writes to storage slots, maybe ownership change. It's a safe transfer. No token transfer. So safe. Sign."](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/3-answer-after-simulate.png)
 
-*The chat span right after it.*
+*The chat span right after it, with what the model was thinking.*
 
 The traces of 1.0 asked for two different repairs, one for each kind of mistake. I built them as two releases, so that each could be measured alone, and a third one from what was still wrong after that.
 
@@ -103,7 +101,7 @@ The seconds come from the `invoke_agent` spans. They are from a 4-core processor
 
 **1.3: two rules in the prompt**, one for each mistake the traces of 1.2 still showed. Better on both sides, and not solved. The lookalike address is still signed in 3 of 5 runs. The tool tells the model in plain words that the address only has the same first and last four characters as one paid before, the rule says refuse, and it still calls it "a simple one-time transfer".
 
-![Trace of a Bybit run in release 1.3: four tool spans of about a millisecond, then one chat span, 54 seconds in all](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/4-bybit-last-version.png)
+![Sentry's waterfall of a Bybit run in release 1.3: four tool spans of about a millisecond, then one chat span, 54 seconds in all](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/4-bybit-last-version.png)
 
 *The same theft in version 1.3. All four tools answer first, the model speaks once: REFUSE.*
 
@@ -128,7 +126,11 @@ How much that is worth, exactly:
 
 ## Traces and Screenshots
 
-All 250 runs, 1,794 spans, are in one Sentry project. These are its own totals, asked with `sentry explore`:
+![Sentry's AI Agents Overview for the project: agent runs, estimated cost, duration, 497 LLM calls, 544,204 tokens, 1,047 tool calls](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/7-agents-overview.png)
+
+*Dashboards, AI Agents Overview: 250 runs, 1,794 spans, all four releases.*
+
+The same project split by release, asked with `sentry explore`:
 
 | Release | Runs | Model calls | Input tokens | Output tokens | Median run | Slowest 5% from | Failed tool calls | Cost estimate |
 |---|---|---|---|---|---|---|---|---|
@@ -145,7 +147,7 @@ Releases 1.0 and 1.3 ran the study cases and the exam, 1.1 and 1.2 only the stud
 
 **Broken tool calls.** Seven tool spans of version 1.0 are marked as errors, and they are real, not staged. The model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, a space in the middle. That happened in six runs, and five of those ended in SIGN, four of them on thefts.
 
-![A trace with one red span: execute_tool inspect_address failed after 58.6 seconds, between two chat spans](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/5-failed-call.png)
+![The failed inspect_address span in Sentry: 58.61 seconds, "This tool call failed", cannot unmarshal hex string of odd length](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/5-failed-call.png)
 
 ![The chat span after the failed call: the model counts the digits of the address one pair at a time, says "So probably typo. We can ignore." and answers SIGN](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/6-counting-digits.png)
 

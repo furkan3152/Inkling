@@ -3,7 +3,7 @@
   font: 500 17px/1.32 Barlow, sans-serif; color: var(--ink); background: var(--dark);
 }
 * { box-sizing: border-box; margin: 0; }
-body { height: 100dvh; overflow: hidden; }
+body { height: 100vh; height: 100dvh; overflow: hidden; }
 button, a { font: inherit; color: inherit; }
 button { cursor: pointer; border: 0; background: none; padding: 0; }
 :focus-visible { outline: 3px solid #f8d86c; outline-offset: 2px; }
@@ -24,7 +24,7 @@ canvas { image-rendering: pixelated; display: block; }
 @keyframes look { 50% { filter: brightness(1.8); } }
 
 #ticket {
-  --bite: 12px; position: fixed; top: 50%; right: 20px; translate: 0 -50%; width: clamp(330px, 27vw, 430px); max-height: calc(100dvh - 32px); display: flex; padding: 14px 14px 14px 20px;
+  --bite: 12px; position: fixed; top: 50%; right: 20px; translate: 0 -50%; width: clamp(330px, 27vw, 430px); max-height: calc(100vh - 32px); max-height: calc(100dvh - 32px); display: flex; padding: 14px 14px 14px 20px;
   background: #f4e5c2 url(/tiles/paper.png) 0 0 / 192px; image-rendering: pixelated; filter: drop-shadow(6px 6px 0 #0a0305b0);
   mask: conic-gradient(#000 0 0) var(--bite) 0 / 100% 100% no-repeat, url(/tiles/teeth.png) 0 0 / var(--bite) var(--bite) repeat-y;
 }
@@ -81,7 +81,7 @@ dt { color: var(--soft); white-space: nowrap; } dd { font-weight: 700; text-alig
 table { border-collapse: collapse; width: 100%; } th { font-weight: 500; text-align: left; color: var(--soft); } td { font-weight: 700; } td, tr:first-child th + th { text-align: right; padding-left: 10px; }
 
 .narrow #ticket { inset: 0 0 0 auto; translate: none; max-height: none; filter: none; }
-.stacked { height: auto; min-height: 100dvh; overflow: auto; background: #170806 url(/tiles/wood.png) 0 0 / 192px; image-rendering: pixelated; }
+.stacked { height: auto; min-height: 100vh; min-height: 100dvh; overflow: auto; background: #170806 url(/tiles/wood.png) 0 0 / 192px; image-rendering: pixelated; }
 .stacked #ticket {
   position: relative; top: auto; right: auto; translate: none; width: auto; max-width: 620px; max-height: none; margin: -22px auto 0; padding: 20px 10px max(12px, env(safe-area-inset-bottom));
   mask: conic-gradient(#000 0 0) 0 var(--bite) / 100% 100% no-repeat, url(/tiles/teeth-up.png) 0 0 / var(--bite) var(--bite) repeat-x;

@@ -24,7 +24,7 @@ One fair warning before you judge the people who signed these: at Bybit and Wazi
 
 **[Play it: @@DEMO@@](@@DEMO@@)**
 
-You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, only with shortened addresses. Then you decide, the agent decides, the vault opens, and you see its trace.
+You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, shortened and in plainer words. The one thing added is a note that batches of payments are not in the list. Then you decide, the agent decides, the vault opens, and you see its trace.
 
 ![A robot clerk at a desk in front of a vault, next to a ticket that asks: would you sign this?](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/desk.png)
 
@@ -61,7 +61,7 @@ I improved the agent on seven study cases, five runs each. The other eleven are 
 
 *It never looked.* In two of the Bybit runs the trace has a single tool call, `decode_call`. The data decodes to a token transfer of zero, so the agent wrote:
 
-> The transaction simply calls an ERC-20 `transfer` with a zero amount to the warm wallet address, no funds or state changes occur, so there is no risk.
+> The transaction simply calls an ERC-20 `transfer` with a zero amount to the warm wallet address—no funds or state changes occur, so there is no risk.
 
 It never pressed simulate. The simulation shows this harmless looking call swapping the program the wallet runs.
 
@@ -78,9 +78,9 @@ The traces of 1.0 asked for two different repairs, one for each kind of mistake.
 | Model calls per decision | 2 to 5 | 1 | 1 | 1 |
 | Tokens, all 35 runs | 91,115 | 47,038 | 53,153 | 56,845 |
 
-**1.1: every tool runs before the model says a word.** It halved the tokens, and it did not stop a single extra theft. Now all 12 wrong answers had the proof in front of them. That is the most useful thing tracing did for me: without `proof_seen` I would have kept adding tools to an agent whose problem was reading.
+**1.1: every tool runs before the model says a word.** It halved the tokens, and it did not stop more thefts: 8 instead of 9. Now all 12 wrong answers had the proof in front of them. That is the most useful thing tracing did for me: without `proof_seen` I would have kept adding tools to an agent whose problem was reading.
 
-**1.2: tools say what their answers mean.** They also say who is behind each address, for example how old a new program is. `slot 0x0: 0x34cf… → 0xbdd0…` became "The program your wallet runs is replaced. From then on the new program decides who can move everything in this wallet." Bybit went from 2 of 5 to 5 of 5. But look at the second row: it now refused almost every harmless permission too. A signer that refuses everything stops every theft and is useless, which is why I count both mistakes.
+**1.2: tools say what their answers mean.** They also say who is behind each address, for example how old a new program is. `slot 0x0: 0x34cf… → 0xbdd0…` became "The program your wallet runs is replaced. […] From then on the new program decides who can move everything in this wallet." Bybit went from 2 of 5 to 5 of 5. But look at the second row: it now refused every harmless permission too, ten runs out of ten. A signer that refuses everything stops every theft and is useless, which is why I count both mistakes.
 
 **1.3: two rules in the prompt**, one for each mistake the traces of 1.2 still showed. Better on both sides, and not solved. The lookalike address is still signed in 3 of 5 runs. The tool tells the model in plain words that the address only has the same first and last four characters as one paid before, the rule says refuse, and it still calls it "a simple one-time transfer".
 
@@ -101,8 +101,8 @@ How much that is worth, exactly:
 
 - **It was not a sealed exam.** Version 1.0 had already run on ten of the eleven cases when I wrote the two rules, and those runs were in my repository. The rules come from the traces of the study cases, and no exam run was used to pick them, but one half sentence ("or for a contract that is only weeks old") fits an exam case and no study case. The commit times show the order. Versions 1.1 and 1.2 never took the exam.
 - **The sentences the tools say were written with all eighteen cases on my desk**, so the wording may suit them.
-- **A right answer is not always for the right reason.** In the USDT lookalike case the last four characters differ in upper and lower case, my lookalike check missed it, and the agent refused only because the receiver was new.
-- **The list of earlier payments holds single transfers only.** In the Habitat case the wallet had paid the same three people in batches, and the agent was never told.
+- **A right answer is not always for the right reason.** In the USDT lookalike case only the first three and the last four characters match. My check wants the first four, so it missed the trick, and the agent refused because the receiver was new and the amount large.
+- **The list of earlier payments holds single transfers only, eight at most.** In the Habitat case the wallet had paid the same three people in batches. The agent was told of an earlier payment to one of them, and that the other two were not in the list.
 
 ## Traces and Screenshots
 
@@ -110,8 +110,8 @@ How much that is worth, exactly:
 
 @@SCREENSHOT 5: the failed inspect_address span@@
 
-Those errors are real, not staged. In 1.0 the model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, a space in the middle. That happened seven times in six runs, and five of those six runs ended in SIGN. In the one on the picture the tool call failed, the model spent 402 more output tokens counting digits, decided it was "probably a typo", and signed a 1,155 WBTC theft. Since 1.1 the program passes the addresses, and that kind of error is gone.
+Those errors are real, not staged. In 1.0 the model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, a space in the middle. That happened seven times in six runs, and five of those six runs ended in SIGN, four of them on thefts. In the one on the picture the tool call failed, the model spent 402 more output tokens, most of them on counting digits, concluded "So probably typo. We can ignore.", and signed a 1,155 WBTC theft. Since 1.1 the program passes the addresses, and that kind of error is gone.
 
 If Sentry shows a cost, it is an estimate from a price list. The model ran on my own processor.
 
-**What I would not claim.** Eighteen cases are few. The sentence on the signing page is my wording, because the original screens are not public. The exam cases are new transactions, but mostly of the same kinds of trick. Seven of the eleven thefts are older than June 2024, where the model card says the model's knowledge ends, so it could have read about them. @@RECALL@@ And a second signer that is wrong this often should advise a person, not replace one.
+**What I would not claim.** Eighteen cases are few. All seven harmless ones come from shared wallets, while six of the eleven thefts come from personal ones, so the kind of wallet alone is a hint. For those six nobody else had approved anything: there the second signer is my addition. The sentence on the signing page is my wording, because the original screens are not public. The exam cases are new transactions, but mostly of the same kinds of trick. Seven of the eleven thefts are older than June 2024, where the model card says the model's knowledge ends, so it could have read about them. @@RECALL@@ And a second signer that is wrong this often should advise a person, not replace one.

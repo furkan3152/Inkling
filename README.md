@@ -4,7 +4,7 @@
 
 **Would you sign this?** Inkling puts an AI agent, the Second Signer, in the second chair of a crypto wallet. It gets real transactions that people signed: eleven of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
 
-Nothing here is simulated data. Every transaction, balance and storage slot comes from Ethereum, and the chain has already given the right answers.
+Nothing here is simulated data. Every transaction, balance and storage slot comes from Ethereum, and the chain has already given the right answers. One exception: the Request Finance case is one call out of a bundle, so the wallet's counter is moved forward as if the calls before it were done.
 
 ## What is in it
 
@@ -29,10 +29,11 @@ Nothing here is simulated data. Every transaction, balance and storage slot come
 - Both mistakes count. An agent that refuses everything stops every theft and is still useless.
 - The two rules of 1.3 come from the traces of the study cases. It was not a sealed exam, though: 1.0 had already run on ten of the eleven exam cases when the rules were written (`235b892`, then `6a3716c`), and the words "or for a contract that is only weeks old" fit one exam case and no study case. 1.1 and 1.2 never took the exam.
 - The sentences the tools say (`signer/words.py`) were written with all 18 cases at hand.
-- `past_payments` lists single transfers only. Wallets that pay in batches look as if they had paid fewer people than they did.
+- `past_payments` lists single transfers only, eight at most. Wallets that pay in batches look as if they had paid fewer people than they did.
 - The sentence on the signing page (`note` in `cases.json`) is my wording. The original screens are not public.
 - For a harmless case, `signer.proof_seen` means that the deciding address was looked at.
-- In seven tool calls of 1.0 the model passed an address with a wrong number of digits. They went to the node and failed. Everything else the agent was told is recorded in `chain/`.
+- In seven tool calls of 1.0 the model passed a broken address: five had a digit too many or too few, two had a space in the middle. They went to the node and failed. Everything else the agent was told is recorded in `chain/`.
+- All seven harmless cases come from shared wallets, six of the eleven thefts from personal ones, so the kind of wallet alone is a hint. In those six nobody else had approved; the second signer is added.
 - People who signed these saw something else. At Bybit and WazirX the signing page itself showed a different transaction, so this is not a contest between the agent and them.
 
 ## Results
@@ -62,9 +63,11 @@ A test of what the model says without any tools is still running. Its result goe
 python -m venv .venv && .venv/bin/pip install -e .
 llama-server -m gpt-oss-20b-MXFP4.gguf --alias gpt-oss-20b -c 16384 --jinja --port 8091
 export SENTRY_DSN=...                      # optional, spans are also written to results/
-.venv/bin/python -m signer.run 1.0 --repeat 5
+.venv/bin/python -m signer.run 1.0 --repeat 5   # skips runs already in results/, move those files away for fresh ones
 .venv/bin/python -m signer.send 1.0        # or post the recorded traces to your own project
-.venv/bin/python -m signer.score study 1.0 1.3   # the tables above
+.venv/bin/python -m signer.score study 1.0 1.1 1.2 1.3   # the tables above
+.venv/bin/python -m signer.score exam 1.0 1.3
+.venv/bin/python -m signer.recall          # the same questions without tools
 .venv/bin/python -m signer.book 1.0 1.3    # makes the data for the page
 cd web && npm install && npm run dev
 ```

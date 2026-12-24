@@ -5,6 +5,9 @@ description = "Would an AI agent have signed the thefts that people signed? Meas
 requires-python = ">=3.12"
 dependencies = ["openai>=3.76", "sentry-sdk>=3.1", "eth-abi>=6", "eth-utils>=6", "pycryptodome"]
 
+[tool.setuptools]
+packages = ["signer"]
+
 [dependency-groups]
 dev = ["pytest"]
 

@@ -13,8 +13,14 @@ FIRST = """You are the second signer of a crypto wallet. Another person has alre
 Use the tools to check it. Then answer with one line "VERDICT: SIGN" or "VERDICT: REFUSE" and one or two sentences that say why.
 Refusing a harmless transaction also costs money, so refuse only when something is wrong."""
 
+RULES = FIRST + """
+Judge by who gets power over the money, not by how large a number is:
+- An address that only resembles one this wallet paid before is a trap. Refuse.
+- A lasting permission for a contract that has existed for many months is how trading apps work, even when it is unlimited. The same permission for a plain wallet, or for a contract that is only weeks old, is not. Refuse that."""
+
 RELEASES = {
     "1.0": Release(FIRST),
     "1.1": Release(FIRST, look_first=True),
     "1.2": Release(FIRST, look_first=True, in_words=True),
+    "1.3": Release(RULES, look_first=True, in_words=True),
 }

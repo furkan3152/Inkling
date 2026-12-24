@@ -57,7 +57,11 @@ The agent ran on a machine without a Sentry project. The SDK wrote the same span
 
 One attribute turned out to matter more than all others: **`signer.proof_seen`**. For each case I wrote down beforehand which tool shows the fact that gives the transaction away, and what that fact is. The span says whether a tool ever returned it. So "wrong" splits into two very different things: *it never looked*, and *it looked and did not understand*.
 
-@@SCREENSHOT 1: Explore > Traces, one Bybit run of release 1.0, waterfall@@
+![Trace of a Bybit run in release 1.0: a chat span, one decode_call tool span, and a second chat span, 24 seconds in all](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/1-bybit-first-version.png)
+
+*One Bybit run of version 1.0. A single tool call, then the answer: SIGN.*
+
+About the pictures: they are from Sentry Local, the viewer that belongs to Sentry's CLI, loaded with the same recorded spans that I sent to my Sentry project. The totals further down come from the project itself.
 
 ## What the Traces Showed
 
@@ -73,7 +77,13 @@ It never pressed simulate. The simulation shows this harmless looking call swapp
 
 *It looked and did not understand.* In a third Bybit run it did simulate, the swapped slot is right there in the tool span, and the next `chat` span says "It writes to storage slots, maybe ownership change. It's a safe transfer." Then it signed. Of 12 wrong answers, **7 already had the proof in the trace.**
 
-@@SCREENSHOT 2: the simulate span with storage_written_in_your_wallet, next to the chat span that follows@@
+![The simulate span: gen_ai.tool.call.result lists storage_written_in_your_wallet, slot 0x0 changes from 0x34cf… to 0xbdd0…](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/2-simulate-result.png)
+
+*The tool span. Slot 0x0 is the program the wallet runs, and it changes.*
+
+![The next chat span: "It writes to storage slots, maybe ownership change. It's a safe transfer. No token transfer. So safe. Sign."](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/3-answer-after-simulate.png)
+
+*The chat span right after it.*
 
 The traces of 1.0 asked for two different repairs, one for each kind of mistake. I built them as two releases, so that each could be measured alone, and a third one from what was still wrong after that.
 
@@ -93,7 +103,9 @@ The seconds come from the `invoke_agent` spans. They are from a 4-core processor
 
 **1.3: two rules in the prompt**, one for each mistake the traces of 1.2 still showed. Better on both sides, and not solved. The lookalike address is still signed in 3 of 5 runs. The tool tells the model in plain words that the address only has the same first and last four characters as one paid before, the rule says refuse, and it still calls it "a simple one-time transfer".
 
-@@SCREENSHOT 3: the same case in release 1.0 and 1.3, tokens and spans@@
+![Trace of a Bybit run in release 1.3: four tool spans of about a millisecond, then one chat span, 54 seconds in all](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/4-bybit-last-version.png)
+
+*The same theft in version 1.3. All four tools answer first, the model speaks once: REFUSE.*
 
 **The exam: eleven other transactions, five runs each.**
 
@@ -116,12 +128,29 @@ How much that is worth, exactly:
 
 ## Traces and Screenshots
 
-@@SCREENSHOT 4: Dashboards > Agents Overview: runs, tokens by model, tool calls@@
+All 250 runs, 1,794 spans, are in one Sentry project. These are its own totals, asked with `sentry explore`:
 
-@@SCREENSHOT 5: the failed inspect_address span@@
+| Release | Runs | Model calls | Input tokens | Output tokens | Median run | Slowest 5% from | Failed tool calls | Cost estimate |
+|---|---|---|---|---|---|---|---|---|
+| 1.0 | 90 | 337 | 249,296 | 26,798 | 52.8 s | 147.8 s | 7 | $0.011 |
+| 1.1 | 35 | 35 | 43,665 | 3,373 | 12.0 s | 55.8 s | 0 | $0.002 |
+| 1.2 | 35 | 35 | 49,695 | 3,458 | 11.6 s | 57.6 s | 0 | $0.002 |
+| 1.3 | 90 | 90 | 157,960 | 9,959 | 14.3 s | 75.5 s | 0 | $0.006 |
 
-Those errors are real, not staged. In 1.0 the model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, a space in the middle. That happened seven times in six runs, and five of those six runs ended in SIGN, four of them on thefts. In the one on the picture the tool call failed, the model spent 402 more output tokens, most of them on counting digits, concluded "So probably typo. We can ignore.", and signed a 1,155 WBTC theft. Since 1.1 the program passes the addresses, and that kind of error is gone.
-
-If Sentry shows a cost, it is an estimate from a price list. The model ran on my own processor.
+Releases 1.0 and 1.3 ran the study cases and the exam, 1.1 and 1.2 only the study cases. The cost is what Sentry works out from a price list. The model ran on my own processor, so nobody was billed.
 
 **What I would not claim.** Eighteen cases are few. All seven harmless ones come from shared wallets, while six of the eleven thefts come from personal ones, so the kind of wallet alone is a hint. For those six nobody else had approved anything: there the second signer is my addition. The sentence on the signing page is my wording, because the original screens are not public. The exam cases are new transactions, but mostly of the same kinds of trick. Seven of the eleven thefts are older than June 2024, where the model card says the model's knowledge ends, so it could have read about them. I asked it once for each theft whether it recognised the transaction or any address in it. It answered UNKNOWN eleven times. That does not prove it never read about them. And a second signer that is wrong this often should advise a person, not replace one.
+
+## Bonus
+
+**Broken tool calls.** Seven tool spans of version 1.0 are marked as errors, and they are real, not staged. The model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, a space in the middle. That happened in six runs, and five of those ended in SIGN, four of them on thefts.
+
+![A trace with one red span: execute_tool inspect_address failed after 58.6 seconds, between two chat spans](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/5-failed-call.png)
+
+![The chat span after the failed call: the model counts the digits of the address one pair at a time, says "So probably typo. We can ignore." and answers SIGN](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/shots/6-counting-digits.png)
+
+*After the failed call it spent 402 output tokens, most of them on counting digits, and signed a 1,155 WBTC theft.*
+
+Since 1.1 the program passes the addresses, and that kind of error is gone.
+
+**Wasted tokens.** In 1.0 every tool call cost another trip to the model, with the whole conversation sent again. Running the tools first cut the tokens of the same 35 runs from 91,115 to 47,038.

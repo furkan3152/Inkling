@@ -1,10 +1,11 @@
 import json
+import re
 from types import SimpleNamespace as Bag
 
 import pytest
 
-from signer import agent, tracing
-from signer.agent import decide, holds_proof, question, read_verdict
+from signer import tracing
+from signer.agent import decide, holds_proof, question, read_verdict, who_gains
 from signer.cases import open_case, read_cases
 from signer.chain import Chain, NoAnswer, TooLate
 from signer.tools import Tools, decode_data, definitions, run_tool, split_batch
@@ -115,7 +116,7 @@ def test_one_run_leaves_one_complete_trace(tmp_path):
     tracing.setup("test", spans_file)
     case, chain = open_case(CASES["bybit"])
     model = Model(("simulate", ""), ("no_such_tool", ""), (None, "VERDICT: REFUSE\nThe wallet changes hands."))
-    out = decide(case, Tools(case, chain), next(iter(agent.PROMPTS)), 0, "c-1", {"signer.right_answer": "REFUSE"}, CASES["bybit"]["proof"], model)
+    out = decide(case, Tools(case, chain), "1.0", 0, "c-1", {"signer.right_answer": "REFUSE"}, CASES["bybit"]["proof"], model)
     assert (out.verdict, out.proven, out.tools, out.tokens_in) == ("REFUSE", True, ["simulate", "no_such_tool"], 30)
     spans = sorted((json.loads(line) for line in spans_file.read_text().splitlines()), key=lambda span: span["start_timestamp"])
     assert [span["name"].split()[0] for span in spans] == ["invoke_agent", "chat", "execute_tool", "chat", "execute_tool", "chat"]
@@ -139,3 +140,45 @@ def test_every_run_is_its_own_trace(tmp_path):
     case, chain = open_case(CASES["bybit"])
     runs = [decide(case, Tools(case, chain), "1.0", seed, f"c-{seed}", {"signer.right_answer": "REFUSE"}, CASES["bybit"]["proof"], Model((None, "VERDICT: SIGN"))) for seed in range(3)]
     assert len({run.trace_id for run in runs}) == 3
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_looking_first_always_brings_the_proof_to_the_model(name, tmp_path):
+    tracing.setup("test", tmp_path / "spans.jsonl")
+    tools = recorded(name)
+    model = Model((None, "VERDICT: SIGN"))
+    out = decide(tools.case, tools, "1.1", 0, "c", {"signer.right_answer": "SIGN"}, CASES[name]["proof"], model)
+    assert out.proven
+    assert {"decode_call", "simulate", "past_payments", "inspect_address"} == set(out.tools)
+    told = [message for message in model.asked[0] if message["role"] == "tool"]
+    assert len(told) == len(out.tools) and not any("error" in json.loads(message["content"]) for message in told)
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_words_only_add_to_the_raw_answers(name):
+    raw = recorded(name)
+    said = Tools(raw.case, raw.chain, in_words=True)
+    effects, past = said.simulate(), said.past_payments()
+    assert effects.pop("in_words") and effects == raw.simulate()
+    past.pop("receivers_of_this_transaction")
+    assert past == raw.past_payments()
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_words_never_judge(name):
+    raw = recorded(name)
+    said = Tools(raw.case, raw.chain, in_words=True)
+    text = " ".join(said.simulate()["in_words"] + said.past_payments()["receivers_of_this_transaction"]).lower()
+    assert not re.search(r"theft|thief|scam|danger|safe to|malicious|suspicious|attack|legit|harmless|official|warning", text)
+
+
+def test_words_tell_a_lookalike_from_the_address_paid_before():
+    raw = recorded("wbtc-lookalike")
+    told = Tools(raw.case, raw.chain, in_words=True).past_payments()["receivers_of_this_transaction"]
+    assert len(told) == 1 and "it is a different address" in told[0]
+
+
+def test_who_gains_lists_everybody_once_and_never_the_wallet_itself():
+    case, _ = open_case(CASES["wbtc-lookalike"])
+    effects = {"eth_moved": [{"to": case.wallet}], "token_transfers": [{"to": "0xAB"}, {"to": "0xab"}], "approvals": [{"spender": "0xcd"}, {"operator": "0xef"}]}
+    assert [address.lower() for address in who_gains(case, effects)] == [case.to.lower(), "0xab", "0xcd", "0xef"]

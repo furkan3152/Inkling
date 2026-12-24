@@ -7,6 +7,7 @@ from eth_abi import decode
 from eth_abi.exceptions import DecodingError
 from eth_utils import keccak, to_checksum_address
 
+from . import words
 from .chain import Chain
 
 FUNCTIONS = [
@@ -48,6 +49,7 @@ class Case:
     operation: int
     note: str
     call: dict
+    state: dict = field(default_factory=dict)
     history: list = field(default_factory=list)
 
 
@@ -73,18 +75,20 @@ def readable(value):
     return value
 
 
-def decode_data(data: str) -> dict:
-    raw = bytes.fromhex(data[2:])
-    if not raw:
+def decode_data(data: str, raw: bool = False) -> dict:
+    code = bytes.fromhex(data[2:])
+    if not code:
         return {"function": None, "meaning": "no data, a plain ETH payment"}
-    known = KNOWN.get(raw[:4].hex())
+    known = KNOWN.get(code[:4].hex())
     if not known:
-        return {"function": None, "selector": "0x" + raw[:4].hex(), "meaning": "unknown function", "data_bytes": len(raw)}
+        return {"function": None, "selector": "0x" + code[:4].hex(), "meaning": "unknown function", "data_bytes": len(code)}
     name, kinds, labels = known
-    values = [readable(value) for value in decode(kinds, raw[4:])]
+    values = [readable(value) for value in decode(kinds, code[4:])]
+    if raw:
+        return dict(zip(labels, values))
     result = {"function": name, "arguments": dict(zip(labels, values))}
     if name == "multiSend":
-        result = {"function": name, "calls": split_batch(decode(kinds, raw[4:])[0])}
+        result = {"function": name, "calls": [{key: value for key, value in call.items() if key != "data"} for call in split_batch(decode(kinds, code[4:])[0])]}
     return result
 
 
@@ -97,14 +101,15 @@ def split_batch(packed: bytes) -> list[dict]:
             "to": to_checksum_address(packed[at + 1 : at + 21]),
             "value": str(int.from_bytes(packed[at + 21 : at + 53])),
             "call": decode_data("0x" + packed[at + 85 : at + 85 + size].hex()),
+            "data": "0x" + packed[at + 85 : at + 85 + size].hex(),
         })
         at += 85 + size
     return calls
 
 
 class Tools:
-    def __init__(self, case: Case, chain: Chain):
-        self.case, self.chain = case, chain
+    def __init__(self, case: Case, chain: Chain, in_words: bool = False):
+        self.case, self.chain, self.in_words = case, chain, in_words
 
     def decode_call(self) -> dict:
         """Decode the data field of the transaction into a function and its arguments."""
@@ -137,9 +142,14 @@ class Tools:
 
     def simulate(self) -> dict:
         """Run the transaction on a copy of the chain and list what it changes."""
+        effects = self._effects()
+        return {"in_words": words.say_effects(self, effects)} | effects if self.in_words else effects
+
+    def _effects(self) -> dict:
         call = self.case.call
-        run = self.chain.trace(call, {"tracer": "callTracer", "tracerConfig": {"withLog": True}})
-        diff = self.chain.trace(call, {"tracer": "prestateTracer", "tracerConfig": {"diffMode": True}})
+        extra = {"stateOverrides": self.case.state} if self.case.state else {}
+        run = self.chain.trace(call, {"tracer": "callTracer", "tracerConfig": {"withLog": True}} | extra)
+        diff = self.chain.trace(call, {"tracer": "prestateTracer", "tracerConfig": {"diffMode": True}} | extra)
         if run.get("error"):
             return {"succeeds": False, "error": run["error"]}
         moves, approvals = [], []
@@ -160,7 +170,8 @@ class Tools:
 
     def past_payments(self) -> dict:
         """List whom this wallet paid before, newest first."""
-        return {"paid_before": [self._payment(tx) for tx in self.case.history]}
+        paid = [self._payment(tx) for tx in self.case.history]
+        return ({"receivers_of_this_transaction": words.say_receivers(self, self._effects(), paid)} if self.in_words else {}) | {"paid_before": paid}
 
     def _payment(self, tx_hash: str) -> dict:
         tx = self.chain.ask("eth_getTransactionByHash", tx_hash)

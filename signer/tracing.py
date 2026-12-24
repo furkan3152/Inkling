@@ -6,6 +6,7 @@ from pathlib import Path
 
 import sentry_sdk
 from sentry_sdk.envelope import Envelope
+from sentry_sdk.integrations.argv import ArgvIntegration
 from sentry_sdk.integrations.httpx2 import Httpx2Integration
 from sentry_sdk.integrations.openai import OpenAIIntegration
 from sentry_sdk.integrations.stdlib import StdlibIntegration
@@ -44,7 +45,7 @@ def setup(release: str, spans_file: Path) -> None:
         release=f"second-signer@{release}",
         environment="replay",
         server_name="second-signer",
-        disabled_integrations=[OpenAIIntegration, Httpx2Integration, StdlibIntegration],  # the spans below carry more, and only what the agent did
+        disabled_integrations=[ArgvIntegration, OpenAIIntegration, Httpx2Integration, StdlibIntegration],  # the spans below carry more, and only what the agent did
     )
 
 

@@ -1,5 +1,5 @@
 {
-  "name": "second-signer-web",
+  "name": "inkling-web",
   "private": true,
   "type": "module",
   "scripts": {

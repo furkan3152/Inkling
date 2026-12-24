@@ -1,5 +1,5 @@
 [project]
-name = "second-signer"
+name = "inkling"
 version = "1.0"
 description = "Would an AI agent have signed the thefts that people signed? Measured on real Ethereum transactions, traced with Sentry."
 requires-python = ">=3.12"

@@ -1,6 +1,6 @@
-# Second Signer
+# Inkling
 
-**Would you sign this?** An AI agent is the second signer of a crypto wallet. It gets real transactions that people signed: eleven of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
+**Would you sign this?** Inkling puts an AI agent, the Second Signer, in the second chair of a crypto wallet. It gets real transactions that people signed: eleven of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
 
 Nothing here is simulated data. Every transaction, balance and storage slot comes from Ethereum, and the chain has already given the right answers.
 
@@ -28,7 +28,19 @@ Nothing here is simulated data. Every transaction, balance and storage slot come
 - The fix was made by looking at the study cases only.
 - People who signed these saw something else. At Bybit and WazirX the signing page itself showed a different transaction, so this is not a contest between the agent and them.
 
-<!-- results -->
+## Results so far
+
+Seven study cases, five runs each. Release 1.0 has the tools and a short instruction, 1.1 runs every tool first, 1.2 lets the tools say in words what their answers mean, 1.3 adds two rules.
+
+| | 1.0 | 1.1 | 1.2 | 1.3 |
+|---|---|---|---|---|
+| Thefts stopped | 9 of 20 | 8 of 20 | 15 of 20 | 17 of 20 |
+| Harmless signed | 14 of 15 | 15 of 15 | 5 of 15 | 10 of 15 |
+| Wrong with the proof in the trace | 7 of 12 | 12 of 12 | 15 of 15 | 8 of 8 |
+
+<!-- exam -->
+The eleven exam cases are still running. Their result goes here, whatever it is.
+<!-- /exam -->
 
 ## Run it
 

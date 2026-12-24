@@ -8,7 +8,7 @@ tags: devchallenge, sentrychallenge, ai, web3
 
 ## What I Built
 
-A shared crypto wallet needs more than one person to sign. **Second Signer** is an AI agent that sits in that second chair. It gets a transaction somebody else has already approved, may look at the chain with four tools, and has to answer SIGN or REFUSE.
+A shared crypto wallet needs more than one person to sign. **Inkling** puts an AI agent in that second chair. The agent is called Second Signer. It gets a transaction somebody else has already approved, may look at the chain with four tools, and has to answer SIGN or REFUSE.
 
 What makes it testable: **every transaction is real and already happened.** Eleven of them were thefts, among them Bybit's $1.46 billion. Seven were harmless. The agent only sees the chain as it was one block earlier, so it cannot peek at the ending, and nobody has to argue about whether it was right. The chain has already said so.
 
@@ -30,7 +30,7 @@ You sit down at the desk first. Six real transactions, two buttons. The four thi
 
 ## Code
 
-@@REPO@@
+https://github.com/furkan3152/Inkling
 
 Every run, every answer and every recorded span is in the repo, wrong ones included.
 

@@ -26,6 +26,10 @@ One fair warning before you judge the people who signed these: at Bybit and Wazi
 
 You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, shortened and in plainer words. The one thing added is a note that batches of payments are not in the list. Then you decide, the agent decides, the vault opens, and you see its trace. The agent's part is a recording: the page plays back its first run on each case, step by step, drawn from the spans of that run. No model runs behind the page.
 
+**[Watch the agent work (97 seconds, no sound)](https://inkling-wmxj.onrender.com/demo.mp4)**
+
+Three fresh runs, one try each: version 1.0 signs the Bybit theft, version 1.3 refuses it and signs a harmless payment. The video is drawn from the recorded times and the model's own words. Long waits are sped up, and it says so on screen. The raw events are in `results/video/`.
+
 ![A robot clerk at a desk in front of a vault, next to a ticket that asks: would you sign this?](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/desk.png)
 
 ## Code

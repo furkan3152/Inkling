@@ -2,7 +2,7 @@
 
 ![A robot clerk at a desk in front of a vault, next to a ticket that asks: would you sign this?](docs/desk.png)
 
-**[Play it](https://inkling-wmxj.onrender.com/)**
+**[Play it](https://inkling-wmxj.onrender.com/)** or [watch the agent work](https://inkling-wmxj.onrender.com/demo.mp4) (97 seconds)
 
 **Would you sign this?** Inkling puts an AI agent, the Second Signer, in the second chair of a crypto wallet. It gets real transactions that people signed: eleven of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
 
@@ -19,6 +19,7 @@ Nothing here is simulated data. Every transaction, balance and storage slot come
 | `signer/agent.py` | the agent: a plain loop around gpt-oss-20b |
 | `signer/tracing.py` | the Sentry spans: `invoke_agent`, `chat`, `execute_tool` |
 | `results/` | every run, with its answer, tokens and trace id, and the spans themselves |
+| `results/video/` | the three extra runs shown in the video, not counted in any score |
 | `web/` | the page where you sign first and see the agent's trace after |
 | `art/` | the signing room as a Blender scene in Python, and the step that turns it into pixels |
 | `docs/post.md` | the full story, with what the traces showed |

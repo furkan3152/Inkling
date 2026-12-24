@@ -588,7 +588,7 @@ def small_things(kit):
 def alarm(kit, on):
     x, z = 0.86, 2.48
     box((x, BACK - 0.06, z - 0.1), (0.2, 0.1, 0.05), kit.brass, 0.01)
-    red = glow("alarm", "#ff1c0c", 1.8) if on else worn("alarm glass", "#4d0f12", "#8a1d1c", "#b83a2c", 20, 0.15)
+    red = glow("alarm", "#ff1204", 0.55) if on else worn("alarm glass", "#4d0f12", "#8a1d1c", "#b83a2c", 20, 0.15)
     lathe((x, BACK - 0.07, z - 0.08), [(0.08, 0), (0.08, 0.1), (0.055, 0.15), (0, 0.165)], red)
 
 
@@ -816,7 +816,7 @@ def light(kit, truth, door, alarm, used):
         lamp((0, BACK + 0.2, 1.95), "#ffab1c", 17 * door, 0.35)
         lamp((0.05, BACK - 0.5, 1.75), "#ffa52c", 12 * door, 0.3)
     if truth == "theft":
-        lamp((0.86, BACK - 0.3, 2.42), "#ff2a18", 60 * door * alarm, 0.08)
+        lamp((0.86, BACK - 0.55, 2.3), "#ff2a18", 60 * door * alarm, 0.08)
         lamp((0, BACK + 0.7, 2.1), "#ff3018", 22 * door * (0.35 + 0.65 * alarm), 0.3)
         lamp((0.9, 0.9, 2.3), "#ff2a18", 11 * door * alarm, 0.2)
     spots = {"decode": (-0.66, 0.04, 1.02), "look": (0.5, 0.11, 0.98), "history": (-0.6, 0.44, 1.02), "simulate": (0.58, 0.36, 1.08)}

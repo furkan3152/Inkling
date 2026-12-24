@@ -40,10 +40,11 @@ function fit(): void {
   const stacked = w < h || w <= 760;
   const view = stacked || w / h < 1.5 ? 'tall' : 'wide';
   document.body.classList.toggle('stacked', stacked);
+  document.body.classList.toggle('narrow', !stacked && view === 'tall');
   if (room.view !== view || !$<HTMLCanvasElement>('scene').style.width) room.setView(view);
   const [pw, ph] = room.size;
   const ticket = $('ticket').offsetWidth;
-  const free = stacked ? { w, h: Math.min(w * (ph / pw), Math.max(h * 0.47, 300)) } : { w: view === 'tall' ? w - ticket + 16 : w, h };
+  const free = stacked ? { w, h: Math.min(w * (ph / pw), Math.max(h * 0.47, 300)) } : { w: view === 'tall' ? w - ticket + 14 : w, h };
   let scale = Math.max(free.w / pw, free.h / ph);
   // whole pixels, unless they are too small to be seen
   if (scale * devicePixelRatio < 4) scale = Math.ceil(scale * devicePixelRatio) / devicePixelRatio;

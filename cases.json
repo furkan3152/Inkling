@@ -76,7 +76,7 @@
    ]
   },
   "loss": "about $68 million, mostly returned",
-  "happened": "The owner had sent a small test to the right address. A thief then made an address with the same first and last characters and slipped it into the wallet's history. The owner copied the wrong one. About $68 million; most of it was returned after talks.",
+  "happened": "The owner had sent a small test to the right address. A thief then made an address with the same first and last characters and slipped it into the wallet's history. The owner most likely copied the wrong one. About $68 million; most of it was returned after talks.",
   "tell": "The test payment went to 0xd9A1b0…3a91. This one goes to 0xd9A1c3…3a91.",
   "sources": [
    "https://www.chainalysis.com/blog/address-poisoning-scam/"
@@ -107,7 +107,7 @@
    ]
   },
   "loss": "about $50 million",
-  "happened": "26 minutes earlier the owner had tested the right address with 50 USDT. A thief planted a lookalike in the history, and the owner copied it. $50 million went to the thief.",
+  "happened": "26 minutes earlier the owner had tested the right address with 50 USDT. A thief planted a lookalike in the history, and the owner most likely copied it. $50 million went to the thief.",
   "tell": "The test payment went to 0xbaf4b1…F8b5. This one goes to 0xBaFF2F…f8b5.",
   "sources": [
    "https://www.theblock.co/post/383423/crypto-trader-loses-50-million-address-poisoning-attack-offers-1-million-bounty-for-return",
@@ -141,7 +141,7 @@
    ]
   },
   "loss": "about $24 million",
-  "happened": "A phishing page asked for permission to spend the owner's stETH. 27 blocks later all of it was gone. With a second token the loss was about $24 million.",
+  "happened": "The owner, probably on a phishing page, let a stranger spend their stETH. 27 blocks later all of it was gone. With a second token the loss was about $24 million.",
   "tell": "The permission has no real limit and goes to a person's wallet, not to an app.",
   "sources": [
    "https://www.theblock.co/news/ecosystems/2023-09-07-individual-loses-24-million-in-likely-crypto-phishing-attack-249643"

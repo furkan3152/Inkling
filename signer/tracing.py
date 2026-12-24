@@ -56,6 +56,7 @@ def agent_run(conversation: str, question: str, facts: dict):
     sentry_sdk.new_trace()  # without it every run of one process lands in the same trace
     attributes = {"gen_ai.input.messages": _messages("user", question)} | facts
     with _span("invoke_agent", AGENT, attributes) as span:
+        span.remove_attribute("process.command_args")  # the SDK puts it on every root span, and it holds a local path
         yield span
 
 

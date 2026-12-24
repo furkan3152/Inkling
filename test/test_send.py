@@ -76,3 +76,15 @@ def test_a_recorded_trace_arrives_like_a_live_one(sentry, tmp_path, monkeypatch)
     monkeypatch.setenv("NO_PROXY", "127.0.0.1")
     send.main()
     assert spans_in(got) == live
+
+
+def test_no_trace_says_where_the_program_lives(tmp_path):
+    subprocess.run([sys.executable, "-c", LIVE, str(tmp_path / "spans-test.jsonl"), "--from=/home/somebody"], cwd=ROOT, env={k: v for k, v in os.environ.items() if k != "SENTRY_DSN"}, check=True, timeout=40)
+    written = (tmp_path / "spans-test.jsonl").read_text()
+    assert "Do you sign?" in written
+    assert "/home/somebody" not in written and str(tmp_path) not in written
+
+
+def test_the_published_traces_hold_no_local_path():
+    for file in (ROOT / "results").glob("spans-*.jsonl"):
+        assert "/home/" not in file.read_text() and "process.command" not in file.read_text(), file.name

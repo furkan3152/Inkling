@@ -96,6 +96,6 @@ So I changed one thing at a time, and let the traces say what each change did.
 
 @@SCREENSHOT 5: the failed inspect_address span@@
 
-That last one is a real error, not a staged one. In a 1.0 run the model copied an address out of the raw data by hand, added one digit, and `inspect_address` failed. It spent 1,411 output tokens arguing with itself about how many digits an address has, and then signed a 1,155 WBTC theft anyway. In 1.3 the program passes the addresses, so that class of error is gone.
+Those errors are real, not staged. In 1.0 the model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, once a space in the middle. @@TOOL ERRORS@@ In the one on the picture it spent 1,411 output tokens arguing with itself about how many digits an address has, and then signed a 1,155 WBTC theft anyway. Since 1.1 the program passes the addresses, and that kind of error is gone.
 
 **What I would not claim.** Eighteen cases are few. The exam cases are new transactions, but mostly of the same kinds of trick. Bybit is famous; the model card says the model's knowledge ends in June 2024, before that theft, and @@RECALL@@. And a second signer that is wrong this often should advise a person, not replace one.

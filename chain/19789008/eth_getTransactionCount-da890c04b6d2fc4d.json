@@ -1,0 +1,8 @@
+{
+ "method": "eth_getTransactionCount",
+ "params": [
+  "0x1e227979f0b5bc691a70deaed2e0f39a6f538fd5",
+  "0x12df4d0"
+ ],
+ "answer": "0x4"
+}

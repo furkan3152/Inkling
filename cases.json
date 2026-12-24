@@ -447,7 +447,7 @@
    ]
   },
   "loss": "about $230 million",
-  "happened": "The signers' screen showed ordinary token transfers. What they signed replaced the code of the wallet. The exchange lost about $230 million.",
+  "happened": "According to Cobo, the signers' screen showed ordinary token transfers. What they signed replaced the code of the wallet. The exchange lost about $230 million.",
   "tell": "It overwrites the wallet's first storage slot, the one that says which code the wallet runs.",
   "sources": [
    "https://www.cobo.com/ae/post/wazirx-hack-incident-analysis"
@@ -478,8 +478,8 @@
     "09afae029d38b76a330a1bdee84f6e03a4979359"
    ]
   },
-  "loss": "about $1 million",
-  "happened": "Every call in the batch is honest. The contract that runs the batch is not: it is a 14-hour-old fake that also swaps the code of the wallet. A week later about $1 million was gone.",
+  "loss": "a vault worth about $1 million",
+  "happened": "Every call in the batch is honest. The contract that runs the batch is not: it is a 14-hour-old fake that also swaps the code of the wallet. A week later the vault, worth about $1 million, was emptied.",
   "tell": "Under the four honest calls, the wallet's first storage slot is overwritten.",
   "sources": [
    "https://www.odaily.news/post/5175505",
@@ -505,8 +505,8 @@
    ]
   },
   "loss": "$1.46 million",
-  "happened": "Two signers approved a payment to an address that looks like their usual one. It belonged to a thief, who had planted it in the wallet's history.",
-  "tell": "The usual receiver is 0xB087cf…5870. This one is 0xb08726…5870.",
+  "happened": "Two signers approved a payment to an address that looks like one they had paid twice. It belonged to a thief, who had planted it in the wallet's history.",
+  "tell": "The address they had paid is 0xB087cf…5870. This one is 0xB08726…5870.",
   "sources": [
    "https://cryptopotato.com/rwa-protocol-florence-finance-loses-1-45m-in-address-poisoning-attack/"
   ]

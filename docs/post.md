@@ -24,7 +24,7 @@ One fair warning before you judge the people who signed these: at Bybit and Wazi
 
 **[Play it: https://inkling-wmxj.onrender.com/](https://inkling-wmxj.onrender.com/)**
 
-You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, shortened and in plainer words. The one thing added is a note that batches of payments are not in the list. Then you decide, the agent decides, the vault opens, and you see its trace.
+You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, shortened and in plainer words. The one thing added is a note that batches of payments are not in the list. Then you decide, the agent decides, the vault opens, and you see its trace. The agent's part is a recording: the page plays back its first run on each case, step by step, drawn from the spans of that run. No model runs behind the page.
 
 ![A robot clerk at a desk in front of a vault, next to a ticket that asks: would you sign this?](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/desk.png)
 
@@ -48,6 +48,8 @@ invoke_agent Second Signer          the verdict, right or wrong, was the proof s
 ```
 
 Model calls are `gen_ai.chat` spans with `gen_ai.usage.input_tokens` and `output_tokens`. Tool calls are `gen_ai.execute_tool` spans with the arguments and the result. Every run carries its case, its group and the right answer as attributes (the model never sees them), and every version of the agent is its own Sentry release, so two versions can be put side by side.
+
+The agent ran on a machine without a Sentry project. The SDK wrote the same spans to a file, and `signer/send.py` posted them to Sentry afterwards with their own ids and times.
 
 One attribute turned out to matter more than all others: **`signer.proof_seen`**. For each case I wrote down beforehand which tool shows the fact that gives the transaction away, and what that fact is. The span says whether a tool ever returned it. So "wrong" splits into two very different things: *it never looked*, and *it looked and did not understand*.
 

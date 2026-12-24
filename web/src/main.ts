@@ -20,6 +20,7 @@ let at = 0;
 let looked: Tool[] = [];
 const score: { you: boolean; first: boolean; last: boolean }[] = [];
 let turn = 0;
+let started = false;
 
 type Child = Node | string | false | null | undefined;
 function make<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: Child[]): HTMLElementTagNameMap[K] {
@@ -69,6 +70,7 @@ function frame(time: number): void {
   requestAnimationFrame(frame);
   if (time - last < (calm ? 250 : 66)) return;
   last = time;
+  if (scrollY > innerHeight * 0.6) return; // on a phone the room has left the screen
   room.draw(time / 1000);
 }
 
@@ -77,6 +79,9 @@ function frame(time: number): void {
 function put(...children: Child[]): void {
   paper.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
   paper.scrollTop = 0;
+  // whoever uses the keyboard or a screen reader starts at the new title, not behind the answer
+  const title = paper.querySelector<HTMLElement>('h1, .stamp');
+  if (title && started) { title.tabIndex = -1; title.focus({ preventScroll: true }); }
 }
 
 function setTools(open: boolean): void {
@@ -98,6 +103,7 @@ function use(tool: Tool): void {
   // on a phone the answer goes where it is seen, above the rows
   if (document.body.classList.contains('stacked')) paper.querySelector('.note')!.after(slip);
   else paper.querySelector('.choice')!.before(slip);
+  slip.setAttribute('role', 'status');
   slip.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
 
@@ -112,23 +118,25 @@ function ask(): void {
   put(
     make('p', { className: 'count' }, `Transaction ${at + 1} of ${book.rounds.length}`),
     big('h1', document.body.classList.contains('stacked') ? 'Would you sign this?' : 'Would you\nsign this?', { size: 21 }),
+    at === 0 && make('p', { className: 'intro' }, 'A real transaction. Some of these were thefts. Press the four things on the desk, then decide. An AI agent decides after you.'),
     make('p', { className: 'note' }, `“${round.note.replace(/\.$/, '')}”`),
     rule(),
     make('dl', {},
-      row('From', `${short(round.wallet)}, ${round.walletKind === 'Safe' ? 'a shared wallet' : 'a personal wallet'}`, round.wallet),
+      row('From', `${short(round.wallet)}, ${round.walletKind === 'Safe' ? 'shared' : 'personal'}`, round.wallet),
       row('To', short(round.to), round.to),
       row('ETH sent', round.value),
-      round.walletKind === 'Safe' && row('Operation', String(round.operation)),
-      row('Data', round.data.length > 60 ? `${round.data.slice(0, 18)}… ${round.data.length / 2 - 1} bytes` : round.data, round.data),
+      round.walletKind === 'Safe' && row('Kind of call', round.operation === 1 ? 'runs outside code' : 'normal', `operation ${round.operation}`),
+      row('Data', round.data.length > 60 ? `${round.data.slice(0, 10)}… ${round.data.length / 2 - 1} bytes` : round.data, round.data),
     ),
     rule(),
-    make('p', { className: 'hint' }, 'The four things on the desk tell you what the chain knew one block earlier.'),
+    at > 0 && make('p', { className: 'hint' }, 'The desk shows what could be known just before it happened.'),
     make('div', { className: 'choice two' }, button('sign', 'sign', 'Sign', () => decide('SIGN')), button('refuse', 'refuse', 'Refuse', () => decide('REFUSE'))),
   );
 }
 
 async function decide(choice: Verdict): Promise<void> {
   const mine = ++turn;
+  started = true;
   const round = book.rounds[at]!;
   const runs = book.versions.map((version) => round.runs.find((run) => run.version === version)!);
   const right = round.truth === 'theft' ? 'REFUSE' : 'SIGN';
@@ -157,7 +165,8 @@ async function decide(choice: Verdict): Promise<void> {
   void room.show(pose);
   await wait(900);
   if (mine !== turn) return;
-  await room.show(pose, { truth: round.truth, open: true });
+  // a slow or missing picture must not keep the answer back
+  await Promise.race([room.show(pose, { truth: round.truth, open: true }), wait(3500)]);
   if (mine !== turn) return;
   reveal(round, choice, runs);
 }
@@ -208,6 +217,7 @@ function reveal(round: Round, choice: Verdict, runs: Run[]): void {
     said.replaceChildren(
       make('p', { className: 'note' }, verdictLine(run)),
       trace(run, tell),
+      make('p', { className: 'source' }, `Drawn from Sentry trace ${run.trace.slice(0, 8)}`),
       make('p', { className: 'tell' }, make('strong', {}, `${NAMES[tell]}: `), round.tell, theft && missed && ` Agent ${run.version} never looked.`),
       make('p', { className: 'quote' }, `“${brief(run.answer)}”`));
     [...agents.children].forEach((node, at) => node.setAttribute('aria-pressed', String(at === i)));
@@ -226,7 +236,6 @@ function reveal(round: Round, choice: Verdict, runs: Run[]): void {
     make('div', { className: 'choice' }, button('next', 'next', at + 1 < book.rounds.length ? 'Next one' : 'Your result', next)),
     make('a', { href: `https://etherscan.io/tx/${round.tx}`, target: '_blank', rel: 'noopener' }, 'See the real transaction'),
   );
-  paper.querySelector<HTMLElement>('.next')!.focus({ preventScroll: true });
 }
 
 function next(): void {
@@ -234,6 +243,12 @@ function next(): void {
   if (at < book.rounds.length) ask();
   else finish();
 }
+
+const sums = (group: 'exam' | 'study', title: string) => [
+  make('p', { className: 'note' }, title),
+  make('table', {}, make('tr', {}, make('th', {}, ''), make('th', {}, 'Thefts stopped'), make('th', {}, 'Harmless signed')),
+    ...book.totals.map(({ version, [group]: sum }) => make('tr', {}, make('th', {}, `Agent ${version}`), make('td', {}, `${sum.stopped} of ${sum.thefts}`), make('td', {}, `${sum.signed} of ${sum.harmless}`)))),
+];
 
 function finish(): void {
   turn++;
@@ -253,16 +268,17 @@ function finish(): void {
     })),
     make('p', { className: 'quote' }, 'The agent lines are its first run on each case, not its best.'),
     rule(),
-    make('p', { className: 'note' }, `All ${book.totals[0]!.cases} cases, every run`),
-    make('table', {}, make('tr', {}, make('th', {}, ''), make('th', {}, 'Thefts stopped'), make('th', {}, 'Harmless signed')),
-      ...book.totals.map((total) => make('tr', {}, make('th', {}, `Agent ${total.version}`), make('td', {}, `${total.stopped} of ${total.thefts}`), make('td', {}, `${total.signed} of ${total.harmless}`)))),
+    ...sums('exam', `${book.totals[0]!.exam.cases} cases it was not improved on`),
+    ...sums('study', `${book.totals[0]!.study.cases} cases used to improve it`),
     make('div', { className: 'choice' }, button('next', 'next', 'Play again', () => { at = 0; score.length = 0; ask(); })),
+    make('a', { href: 'https://github.com/furkan3152/Inkling', target: '_blank', rel: 'noopener' }, 'Every run and every trace'),
   );
 }
 
 $('tools').append(...TOOLS.map((tool) => make('button', { type: 'button', onclick: () => use(tool) }, make('span', {}, icon(tool), NAMES[tool]))));
+setTools(false);
 fit();
 requestAnimationFrame(frame);
-Promise.all([loadBook(), document.fonts.load('800 20px Bitter')]).then(
+Promise.all([loadBook(), document.fonts.load('800 20px Bitter').catch(() => [])]).then(
   ([opened]) => { book = opened; ask(); fit(); },
   (error: Error) => put(make('p', { className: 'note' }, 'Nothing to sign'), make('p', {}, `${error.message} Reload the page.`)));

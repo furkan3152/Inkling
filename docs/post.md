@@ -24,9 +24,9 @@ One fair warning before you judge the people who signed these: at Bybit and Wazi
 
 **[Play it: @@DEMO@@](@@DEMO@@)**
 
-You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what they told it. Then you decide, the agent decides, the vault opens, and you see its trace.
+You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, only with shortened addresses. Then you decide, the agent decides, the vault opens, and you see its trace.
 
-@@IMAGE: desk.png@@
+![A robot clerk at a desk in front of a vault, next to a ticket that asks: would you sign this?](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/desk.png)
 
 ## Code
 
@@ -55,7 +55,7 @@ One attribute turned out to matter more than all others: **`signer.proof_seen`**
 
 ## What the Traces Showed
 
-I worked on seven study cases, five runs each, and kept the other eleven closed until the end.
+I improved the agent on seven study cases, five runs each. The other eleven are the exam, further down.
 
 **Version 1.0: just the tools and a short instruction.** It stopped 9 of 20 theft runs. The scores alone say "bad model". The traces said something more useful.
 
@@ -69,7 +69,7 @@ It never pressed simulate. The simulation shows this harmless looking call swapp
 
 @@SCREENSHOT 2: the simulate span with storage_written_in_your_wallet, next to the chat span that follows@@
 
-So I changed one thing at a time, and let the traces say what each change did.
+The traces of 1.0 asked for two different repairs, one for each kind of mistake. I built them as two releases, so that each could be measured alone, and a third one from what was still wrong after that.
 
 | | 1.0 first try | 1.1 look first | 1.2 say it in words | 1.3 two rules |
 |---|---|---|---|---|
@@ -78,24 +78,40 @@ So I changed one thing at a time, and let the traces say what each change did.
 | Model calls per decision | 2 to 5 | 1 | 1 | 1 |
 | Tokens, all 35 runs | 91,115 | 47,038 | 53,153 | 56,845 |
 
-**1.1: every tool runs before the model says a word.** I was sure this was the fix. It halved the tokens, and it did not stop a single extra theft. Now all 12 wrong answers had the proof in front of them. That is the most useful thing tracing did for me: without `proof_seen` I would have kept adding tools.
+**1.1: every tool runs before the model says a word.** It halved the tokens, and it did not stop a single extra theft. Now all 12 wrong answers had the proof in front of them. That is the most useful thing tracing did for me: without `proof_seen` I would have kept adding tools to an agent whose problem was reading.
 
-**1.2: tools say what their answers mean.** `slot 0x0: 0x34cf… → 0xbdd0…` became "The program your wallet runs is replaced. From then on the new program decides who can move everything in this wallet." Bybit went from 2 of 5 to 5 of 5. But look at the second row: it now refused almost every harmless permission too. A signer that refuses everything stops every theft and is useless, which is why I count both mistakes.
+**1.2: tools say what their answers mean.** They also say who is behind each address, for example how old a new program is. `slot 0x0: 0x34cf… → 0xbdd0…` became "The program your wallet runs is replaced. From then on the new program decides who can move everything in this wallet." Bybit went from 2 of 5 to 5 of 5. But look at the second row: it now refused almost every harmless permission too. A signer that refuses everything stops every theft and is useless, which is why I count both mistakes.
 
 **1.3: two rules in the prompt**, one for each mistake the traces of 1.2 still showed. Better on both sides, and not solved. The lookalike address is still signed in 3 of 5 runs. The tool tells the model in plain words that the address only has the same first and last four characters as one paid before, the rule says refuse, and it still calls it "a simple one-time transfer".
 
 @@SCREENSHOT 3: the same case in release 1.0 and 1.3, tokens and spans@@
 
-**Then I opened the exam:** eleven transactions that neither I nor the agent had been tuned on.
+**The exam: eleven other transactions, five runs each.**
 
-@@EXAM@@
+| | 1.0 | 1.3 | Refuse everything |
+|---|---|---|---|
+| Thefts stopped | 11 of 35 | **35 of 35** | 35 of 35 |
+| Harmless signed | 17 of 20 | **15 of 20** | 0 of 20 |
+| Thefts signed at least once | 6 of 7 | **0 of 7** | 0 of 7 |
+| Wrong with the proof in the trace | 15 of 27 | 5 of 5 | |
+
+The first version signed the WazirX, BadgerDAO and Florence thefts at least twice each. The last one refused all seven, every time. What is left is the opposite mistake: it refused five harmless ones, three of them a 5,000 mETH transfer to Bybit's own hot wallet, because this wallet had never paid that address before. The receiver had already sent millions of transactions. The tool said so, the trace shows it, and the agent did not use it.
+
+How much that is worth, exactly:
+
+- **It was not a sealed exam.** Version 1.0 had already run on ten of the eleven cases when I wrote the two rules, and those runs were in my repository. The rules come from the traces of the study cases, and no exam run was used to pick them, but one half sentence ("or for a contract that is only weeks old") fits an exam case and no study case. The commit times show the order. Versions 1.1 and 1.2 never took the exam.
+- **The sentences the tools say were written with all eighteen cases on my desk**, so the wording may suit them.
+- **A right answer is not always for the right reason.** In the USDT lookalike case the last four characters differ in upper and lower case, my lookalike check missed it, and the agent refused only because the receiver was new.
+- **The list of earlier payments holds single transfers only.** In the Habitat case the wallet had paid the same three people in batches, and the agent was never told.
 
 ## Traces and Screenshots
 
-@@SCREENSHOT 4: Explore > Agents overview: runs, tokens by model, tool calls@@
+@@SCREENSHOT 4: Dashboards > Agents Overview: runs, tokens by model, tool calls@@
 
 @@SCREENSHOT 5: the failed inspect_address span@@
 
-Those errors are real, not staged. In 1.0 the model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, once a space in the middle. @@TOOL ERRORS@@ In the one on the picture it spent 1,411 output tokens arguing with itself about how many digits an address has, and then signed a 1,155 WBTC theft anyway. Since 1.1 the program passes the addresses, and that kind of error is gone.
+Those errors are real, not staged. In 1.0 the model had to copy addresses out of the raw data by hand, and it miscounted: a digit too many, a digit missing, a space in the middle. That happened seven times in six runs, and five of those six runs ended in SIGN. In the one on the picture the tool call failed, the model spent 402 more output tokens counting digits, decided it was "probably a typo", and signed a 1,155 WBTC theft. Since 1.1 the program passes the addresses, and that kind of error is gone.
 
-**What I would not claim.** Eighteen cases are few. The exam cases are new transactions, but mostly of the same kinds of trick. Bybit is famous; the model card says the model's knowledge ends in June 2024, before that theft, and @@RECALL@@. And a second signer that is wrong this often should advise a person, not replace one.
+If Sentry shows a cost, it is an estimate from a price list. The model ran on my own processor.
+
+**What I would not claim.** Eighteen cases are few. The sentence on the signing page is my wording, because the original screens are not public. The exam cases are new transactions, but mostly of the same kinds of trick. Seven of the eleven thefts are older than June 2024, where the model card says the model's knowledge ends, so it could have read about them. @@RECALL@@ And a second signer that is wrong this often should advise a person, not replace one.

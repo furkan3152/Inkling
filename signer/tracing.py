@@ -80,17 +80,19 @@ def model_call(model: str, system: str, messages: list, tools: list):
         yield span
 
 
-def record_answer(span, reply) -> None:
-    choice, usage = reply.choices[0], reply.usage
-    message = choice.message
+def parts_of(message) -> list[dict]:
     parts = [{"type": "reasoning", "content": thought}] if (thought := getattr(message, "reasoning_content", None)) else []
     parts += [{"type": "text", "content": message.content}] if message.content else []
-    parts += [{"type": "tool_call", "id": call.id, "name": call.function.name, "arguments": call.function.arguments} for call in message.tool_calls or []]
+    return parts + [{"type": "tool_call", "id": call.id, "name": call.function.name, "arguments": call.function.arguments} for call in message.tool_calls or []]
+
+
+def record_answer(span, reply) -> None:
+    choice, usage = reply.choices[0], reply.usage
     span.set_attributes({
         "gen_ai.response.model": reply.model,
         "gen_ai.response.id": reply.id,
         "gen_ai.response.finish_reasons": json.dumps([choice.finish_reason]),
-        "gen_ai.output.messages": json.dumps([{"role": "assistant", "parts": parts}]),
+        "gen_ai.output.messages": json.dumps([{"role": "assistant", "parts": parts_of(choice.message)}]),
         "gen_ai.usage.input_tokens": usage.prompt_tokens,
         "gen_ai.usage.output_tokens": usage.completion_tokens,
     })

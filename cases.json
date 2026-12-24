@@ -51,7 +51,7 @@
     "0xf89d7b9c864f589bbf53a82105107622b35eaa40"
    ]
   },
-  "happened": "The same vault, 18 days earlier. 60,000 ETH went to a wallet Bybit had paid twice in the days before.",
+  "happened": "The same vault, 18 days earlier. 60,000 ETH went to a wallet Bybit had already sent ETH to twice in the days before.",
   "tell": "The receiver was already paid twice, and nothing in the wallet itself changes.",
   "sources": [
    "https://www.bybit.com/id-ID/help-center/article/Bybit-Wallet-Addresses-Ownership-Explained",
@@ -293,7 +293,7 @@
    ]
   },
   "happened": "Gitcoin let Uniswap spend its USDC and swapped 1.75 million dollars 20 minutes later. Nothing was ever taken.",
-  "tell": "The spender is a contract, Uniswap's own router.",
+  "tell": "The spender is a contract, not a person: Uniswap's own router.",
   "sources": [
    "https://gov.gitcoin.co/t/social-contract-of-the-gitcoin-public-goods-treasury-2020-2026/25366"
   ]
@@ -382,7 +382,7 @@
     "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
    ]
   },
-  "happened": "It replaces the code of the wallet, just like the Bybit theft. But the new code is the official next version of the same wallet software.",
+  "happened": "It replaces the code of the wallet, just like the Bybit theft. But the new code is a later official version of the same wallet software.",
   "tell": "The new code address, 0xd9Db27…9552, is the one the wallet's makers published for version 1.3.0.",
   "sources": [
    "https://docs.yearn.fi/developers/security/multisig",
@@ -540,7 +540,7 @@
   },
   "loss": "$3.05 million",
   "happened": "The second call pays real invoices. The first one gives a lookalike of the payment contract unlimited USDC. Within minutes it took $3.05 million.",
-  "tell": "The permission goes to 0x3Cf6E5…C03f. The payments go through 0x3cf638…c03F.",
+  "tell": "The permission goes to 0x3Cf6e5…c03F. The payments go through 0x3cF638…C03f.",
   "sources": [
    "https://finance.yahoo.com/news/sophisticated-phishing-exploit-drains-3m-105605789.html"
   ]

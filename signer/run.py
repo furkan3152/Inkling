@@ -20,7 +20,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("version")
     parser.add_argument("--repeat", type=int, default=5)
-    parser.add_argument("--group", choices=["study", "exam"], help="only the cases used to find the fix, or only the ones kept back")
+    parser.add_argument("--group", choices=["study", "exam"], help="only the cases used to find the fix, or only the others")
     parser.add_argument("--only", nargs="*")
     options = parser.parse_args()
 

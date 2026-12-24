@@ -4,6 +4,8 @@ import re
 import sys
 from datetime import datetime, timezone
 
+from . import words
+from .agent import who_gains
 from .cases import open_case, read_cases
 from .run import RESULTS, read_rows
 from .tools import Tools
@@ -34,7 +36,7 @@ def main(versions: list[str]) -> None:
             "id": item["id"], "title": item["title"], "truth": item["truth"], "note": item["note"], "date": datetime.fromtimestamp(chain.time(), timezone.utc).strftime("%-d %B %Y"),
             "wallet": case.wallet, "walletKind": case.wallet_kind, "to": case.to, "value": f"{int(case.value) / 1e18:g}", "operation": case.operation, "data": case.data,
             "happened": item["happened"], "tell": item["tell"], "tellTool": item["proof"]["tool"], "stolen": stolen(item.get("loss")), "tx": item["tx"],
-            "tools": in_words(Tools(case, chain)), "runs": runs, "tallies": tallies,
+            "tools": in_words(Tools(case, chain, in_words=True)), "runs": runs, "tallies": tallies,
         })
     PAGE.parent.mkdir(exist_ok=True)
     PAGE.write_text(json.dumps({"model": "gpt-oss-20b", "versions": versions, "rounds": rounds, "totals": [total(version, rows[version]) for version in versions]}, ensure_ascii=False))
@@ -48,10 +50,13 @@ def stolen(loss: str | None) -> str | None:
 
 
 def total(version: str, rows: list[dict]) -> dict:
-    """Both kinds of mistake, over every case and every run."""
-    thefts = [row for row in rows if row["truth"] == "theft"]
-    harmless = [row for row in rows if row["truth"] == "harmless"]
-    return {"version": version, "cases": len({row["case"] for row in rows}), "thefts": len(thefts), "stopped": sum(row["right"] for row in thefts), "harmless": len(harmless), "signed": sum(row["right"] for row in harmless)}
+    """Both kinds of mistake, over every run. The cases used to improve the agent are never added to the others."""
+    found = {"version": version}
+    for group in ("exam", "study"):
+        own = [row for row in rows if row["group"] == group]
+        thefts, harmless = ([row["right"] for row in own if row["truth"] == truth] for truth in ("theft", "harmless"))
+        found[group] = {"cases": len({row["case"] for row in own}), "thefts": len(thefts), "stopped": sum(thefts), "harmless": len(harmless), "signed": sum(harmless)}
+    return found
 
 
 def steps_of(spans: list[dict], trace: str) -> list[dict]:
@@ -68,16 +73,28 @@ def steps_of(spans: list[dict], trace: str) -> list[dict]:
 def reason(answer: str) -> str:
     lines = [line.strip() for line in answer.splitlines() if line.strip()]
     text = " ".join(line for line in lines if not line.upper().startswith("VERDICT")) or (lines[0].split(None, 2)[-1] if lines else "")
-    return text.replace("**", "").replace("`", "")
+    return cut(text.replace("**", "").replace("`", ""))
 
 
 def short(value: str) -> str:
     return f"{value[:6]}…{value[-4:]}" if value.startswith("0x") and len(value) > 14 else value
 
 
+def cut(text: str) -> str:
+    """Long addresses in a sentence, shortened."""
+    return re.sub(r"0x[0-9a-fA-F]{12,}", lambda found: short(found.group()), text)
+
+
 def in_words(tools: Tools) -> dict[str, list[str]]:
-    """The very answers the agent can get, in sentences for people."""
-    return {"decode_call": say_call(tools.decode_call()), "inspect_address": say_address(tools.inspect_address(tools.case.to)), "past_payments": say_past(tools.past_payments()), "simulate": say_changes(tools.simulate())}
+    """What the latest agent is told, with short addresses: the same calls, and nothing it could not know."""
+    effects = tools.simulate()
+    said = {
+        "decode_call": say_call(tools.decode_call()),
+        "inspect_address": [line for address in who_gains(tools.case, effects)[:4] for line in say_address(tools.inspect_address(address))],
+        "past_payments": say_past(tools.past_payments()),
+        "simulate": [line for line in effects["in_words"] if "transaction counter" not in line][:8] or ["Nothing else changes."],
+    }
+    return {name: [cut(line) for line in lines] for name, lines in said.items()}
 
 
 def say_call(call: dict, depth: str = "") -> list[str]:
@@ -93,27 +110,18 @@ def say_call(call: dict, depth: str = "") -> list[str]:
 
 
 def say_address(seen: dict) -> list[str]:
-    lines = [f"{short(seen['address'])} is a {seen['kind']}."]
+    lines = [f"{short(seen['address'])} is a {'contract' if seen['kind'] == 'contract' else 'plain wallet'}."]
     if "age_days" in seen:
         lines.append(f"{seen['age_days']:g} days old, {seen['code_bytes']} bytes of code.")
         lines.append(f"It is the token {seen['token']}." if "token" in seen else "It does not answer like a token.")
     else:
-        lines.append(f"It has sent {seen['transactions_sent']} transactions.")
+        lines.append(f"It has sent {seen['transactions_sent']:,} transaction{'' if seen['transactions_sent'] == 1 else 's'}.")
     return lines
 
 
 def say_past(past: dict) -> list[str]:
-    return [f"{item['day']}: {item['amount']:,g} {item['of']} to {short(item['to'])}" for item in past["paid_before"][:6]] or ["No earlier payments on record."]
-
-
-def say_changes(seen: dict) -> list[str]:
-    if not seen["succeeds"]:
-        return [f"It fails: {seen['error']}."]
-    lines = [f"{move['eth']:g} ETH goes to {short(move['to'])}." for move in seen["eth_moved"]]
-    lines += [f"{short(move['token'])} token: {move['amount']} units from {short(move['from'])} to {short(move['to'])}." for move in seen["token_transfers"]]
-    lines += [f"{short(item.get('spender') or item['operator'])} may spend {item.get('amount', 'everything')} of token {short(item['token'])}." for item in seen["approvals"]]
-    lines += [f"Your wallet's slot {write['slot']}: {short(write['before'])} becomes {short(write['after'])}." for write in seen["storage_written_in_your_wallet"]]
-    return lines[:8] or ["Nothing changes."]
+    paid = [f"{item['day']}: {words._number(item['amount'])} {item['of']} to {item['to']}" for item in past["paid_before"][:6]]
+    return past["receivers_of_this_transaction"] + (paid or ["No earlier payments on record."]) + ["Batches of payments are not in this list."]
 
 
 if __name__ == "__main__":

@@ -9,7 +9,8 @@ export interface Round {
   tools: Record<string, string[]>;
   runs: Run[]; tallies: Tally[];
 }
-export interface Total { version: string; cases: number; thefts: number; stopped: number; harmless: number; signed: number }
+interface Sum { cases: number; thefts: number; stopped: number; harmless: number; signed: number }
+export interface Total { version: string; exam: Sum; study: Sum }
 export interface Book { model: string; versions: string[]; rounds: Round[]; totals: Total[] }
 
 export const loadBook = async (): Promise<Book> => {

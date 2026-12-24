@@ -81,13 +81,13 @@ def decide(case: Case, tools: Tools, version: str, seed: int, conversation: str,
             out.tools.append(name)
             out.proven |= holds_proof(proof, name, result)
             messages.append({"role": "tool", "tool_call_id": call_id, "content": json.dumps(result)})
-            seen.append({"role": "assistant", "parts": [{"type": "tool_call", "id": call_id, "name": name, "arguments": arguments}]})
             seen.append({"role": "tool", "parts": [{"type": "tool_call_response", "id": call_id, "result": json.dumps(result)}]})
             return result
 
         def look_unasked(name: str, arguments: str = "{}") -> dict:
             call_id = f"first-{len(out.tools) + 1}"
             messages.append({"role": "assistant", "content": "", "tool_calls": [{"id": call_id, "type": "function", "function": {"name": name, "arguments": arguments}}]})
+            seen.append({"role": "assistant", "parts": [{"type": "tool_call", "id": call_id, "name": name, "arguments": arguments}]})
             return look(name, arguments, call_id)
 
         if release.look_first:
@@ -111,6 +111,7 @@ def decide(case: Case, tools: Tools, version: str, seed: int, conversation: str,
                 break
             thought = getattr(message, "reasoning_content", None)
             messages.append({"role": "assistant", "content": message.content or "", "tool_calls": [call.model_dump() for call in message.tool_calls]} | ({"reasoning_content": thought} if thought else {}))
+            seen.append({"role": "assistant", "parts": tracing.parts_of(message)})
             for call in message.tool_calls:
                 look(call.function.name, call.function.arguments, call.id)
         run.set_attributes({

@@ -1,4 +1,5 @@
-"""The same tool answers, said in words. Facts only: nothing here says safe or dangerous."""
+"""The tool answers said in words. They explain raw values and also say who is behind each address, such as the age of a new
+program. Facts only: nothing here says safe or dangerous."""
 from eth_utils import to_checksum_address
 
 SAFE_SLOTS = {

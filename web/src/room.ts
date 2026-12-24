@@ -12,13 +12,14 @@ const SIZE = { wide: [480, 270], tall: [240, 280] } as const;
 /** Plays the drawn pictures of the room and the small things that move in it. */
 export class Room {
   view: View = 'wide';
-  private pictures = new Map<string, Promise<HTMLImageElement>>();
+  private pictures = new Map<string, Promise<HTMLImageElement | undefined>>();
   private shown?: HTMLImageElement;
   private dim?: HTMLImageElement;
   private pose: Pose = 'wait';
   private truth?: Truth;
   private turn = 0;
   private pen: CanvasRenderingContext2D;
+  private town?: { of: HTMLImageElement; dots: Uint8ClampedArray };
 
   constructor(private canvas: HTMLCanvasElement, private calm: boolean) {
     this.pen = canvas.getContext('2d')!;
@@ -37,13 +38,13 @@ export class Room {
     for (const pose of ['think', 'sign', 'refuse']) void this.picture(pose);
   }
 
-  private picture(name: string): Promise<HTMLImageElement> {
+  /** Nothing instead of an error: the game goes on when a picture is missing. */
+  private picture(name: string): Promise<HTMLImageElement | undefined> {
     let found = this.pictures.get(name);
     if (!found) {
       const image = new Image();
       image.src = `${import.meta.env.BASE_URL}room/${this.view}-${name}.png`;
-      found = image.decode().then(() => image);
-      found.catch(() => this.pictures.delete(name));
+      found = image.decode().then(() => image, () => { this.pictures.delete(name); return undefined; });
       this.pictures.set(name, found);
     }
     return found;
@@ -59,13 +60,14 @@ export class Room {
     const [last, dim, ...frames] = await Promise.all([this.picture(name), truth === 'theft' ? this.picture(`${name}-dim`) : undefined, ...steps.map((step) => this.picture(step))]);
     for (const frame of frames) {
       if (mine !== this.turn) return;
+      if (!frame) continue;
       this.shown = frame;
       this.dim = undefined;
       await new Promise((done) => setTimeout(done, 190));
     }
     if (mine !== this.turn) return;
-    this.shown = last;
-    this.dim = dim;
+    this.shown = last ?? this.shown;
+    this.dim = last && dim;
   }
 
   draw(now: number): void {
@@ -91,13 +93,25 @@ export class Room {
     }
     // people go to bed in the town
     const [wx, wy, ww, wh] = this.view === 'wide' ? [22, 62, 66, 32] : [4, 72, 48, 38];
+    const town = this.townOf(this.shown, wx, wy, ww, wh);
     for (let i = 0; i < 6; i++) {
       const beat = Math.floor(now / 2.3 + i * 0.41);
-      const x = wx + ((beat * 37 + i * 71) % ww), y = wy + ((beat * 23 + i * 31) % wh);
-      const [r, , b] = pen.getImageData(x, y, 1, 1).data;
+      const dx = (beat * 37 + i * 71) % ww, dy = (beat * 23 + i * 31) % wh;
+      const x = wx + dx, y = wy + dy;
+      const r = town[(dy * ww + dx) * 4], b = town[(dy * ww + dx) * 4 + 2];
       if (r! > 200 && b! < 190) { pen.fillStyle = '#13204a'; pen.fillRect(x - 1, y - 1, 3, 3); }
     }
     if (this.truth === 'harmless') this.sparkle(now, w);
+  }
+
+  /** The colours of the town, read once per picture: reading back from the screen in every frame stalls phones. */
+  private townOf(of: HTMLImageElement, x: number, y: number, w: number, h: number): Uint8ClampedArray {
+    if (this.town?.of !== of) {
+      const pen = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true })!;
+      pen.drawImage(of, -x, -y);
+      this.town = { of, dots: pen.getImageData(0, 0, w, h).data };
+    }
+    return this.town.dots;
   }
 
   private sparkle(now: number, w: number): void {

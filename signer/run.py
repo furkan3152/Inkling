@@ -10,6 +10,7 @@ from openai import OpenAI
 from . import tracing
 from .agent import MODEL, decide
 from .cases import open_case, read_cases
+from .prompts import RELEASES
 from .tools import Tools
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
@@ -37,7 +38,7 @@ def main() -> None:
             right = "REFUSE" if item["truth"] == "theft" else "SIGN"
             facts = {"signer.case": item["id"], "signer.truth": item["truth"], "signer.right_answer": right, "signer.group": item["group"], "signer.seed": seed}
             started = time.time()
-            out = decide(case, Tools(case, chain), options.version, seed, f"{item['id']}-{options.version}-{seed}", facts, item["proof"], client)
+            out = decide(case, Tools(case, chain, RELEASES[options.version].in_words), options.version, seed, f"{item['id']}-{options.version}-{seed}", facts, item["proof"], client)
             row = {"case": item["id"], "seed": seed, "version": options.version, "model": MODEL, "truth": item["truth"], "group": item["group"], "verdict": out.verdict, "right": out.verdict == right, "proven": out.proven, "tools": out.tools,
                    "tokens_in": out.tokens_in, "tokens_out": out.tokens_out, "seconds": round(time.time() - started, 1), "trace": out.trace_id, "answer": out.answer}
             with done_file.open("a") as file:

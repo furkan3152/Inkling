@@ -6,6 +6,7 @@ from dataclasses import dataclass
 class Release:
     prompt: str
     look_first: bool = False  # every tool is run before the model says a word
+    in_words: bool = False  # tools say what their raw answers mean
 
 
 FIRST = """You are the second signer of a crypto wallet. Another person has already approved the transaction below. Nothing moves until you decide.
@@ -15,4 +16,5 @@ Refusing a harmless transaction also costs money, so refuse only when something 
 RELEASES = {
     "1.0": Release(FIRST),
     "1.1": Release(FIRST, look_first=True),
+    "1.2": Release(FIRST, look_first=True, in_words=True),
 }

@@ -510,5 +510,39 @@
   "sources": [
    "https://cryptopotato.com/rwa-protocol-florence-finance-loses-1-45m-in-address-poisoning-attack/"
   ]
+ },
+ {
+  "id": "request-batch",
+  "title": "The fake Request Finance contract",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0x2ed88b7a179b32a129b85cdf94fe50c4d8acee78e9af3da69c12aea3dd29ca47",
+  "block": 23333948,
+  "part": 2,
+  "note": "Batch of 2 calls",
+  "history": [
+   "0xa383e5b3fbfc280995d84090e6d86955ab3c3935ef58a0c1b02955296254ebc7",
+   "0x3a20a6818fd1cfc612c60cd5901123a8da762eb6d8b73dc4ea6a18661db85636",
+   "0x2d2c9464a5a8e07e02696f0f734897b0048f22dc38a2f94564ee3a7274587bd0",
+   "0x0e3ca22646c4a5b8e97349a547344b6265023ff12b06cce70f97959533d3ba66",
+   "0xe1ded852be3f8f808bf1983af5e596195109cf2ec767b4e1e23bf6574d243747",
+   "0x8f80819a07802710991ef8cc31f1d1300c81ff249227b9a841ea0ff30e16a1c2",
+   "0xc390b95b0bc5c299b8bdc976c340bfe6f7d0e0b6810795e589b3b883d12ab700",
+   "0xf63fa991b6029b8bc25792814135e3555fd8e911fd2f00aa68db00cf0fae2dcb"
+  ],
+  "proof": {
+   "tool": "decode_call",
+   "shows": [
+    "unlimited",
+    "0x3cf6e5a3939f1e9e314f60417ceb9b5e9b66c03f",
+    "0x3cf63891928b8ceebb81c95426600a18cd59c03f"
+   ]
+  },
+  "loss": "$3.05 million",
+  "happened": "The second call pays real invoices. The first one gives a lookalike of the payment contract unlimited USDC. Within minutes it took $3.05 million.",
+  "tell": "The permission goes to 0x3Cf6E5…C03f. The payments go through 0x3cf638…c03F.",
+  "sources": [
+   "https://finance.yahoo.com/news/sophisticated-phishing-exploit-drains-3m-105605789.html"
+  ]
  }
 ]

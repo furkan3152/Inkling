@@ -1,4 +1,5 @@
 import json
+import re
 from types import SimpleNamespace as Bag
 
 import pytest
@@ -151,6 +152,30 @@ def test_looking_first_always_brings_the_proof_to_the_model(name, tmp_path):
     assert {"decode_call", "simulate", "past_payments", "inspect_address"} == set(out.tools)
     told = [message for message in model.asked[0] if message["role"] == "tool"]
     assert len(told) == len(out.tools) and not any("error" in json.loads(message["content"]) for message in told)
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_words_only_add_to_the_raw_answers(name):
+    raw = recorded(name)
+    said = Tools(raw.case, raw.chain, in_words=True)
+    effects, past = said.simulate(), said.past_payments()
+    assert effects.pop("in_words") and effects == raw.simulate()
+    past.pop("receivers_of_this_transaction")
+    assert past == raw.past_payments()
+
+
+@pytest.mark.parametrize("name", CASES)
+def test_words_never_judge(name):
+    raw = recorded(name)
+    said = Tools(raw.case, raw.chain, in_words=True)
+    text = " ".join(said.simulate()["in_words"] + said.past_payments()["receivers_of_this_transaction"]).lower()
+    assert not re.search(r"theft|thief|scam|danger|safe to|malicious|suspicious|attack|legit|harmless|official|warning", text)
+
+
+def test_words_tell_a_lookalike_from_the_address_paid_before():
+    raw = recorded("wbtc-lookalike")
+    told = Tools(raw.case, raw.chain, in_words=True).past_payments()["receivers_of_this_transaction"]
+    assert len(told) == 1 and "it is a different address" in told[0]
 
 
 def test_who_gains_lists_everybody_once_and_never_the_wallet_itself():

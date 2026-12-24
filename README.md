@@ -1,6 +1,6 @@
 # Second Signer
 
-**Would you sign this?** An AI agent is the second signer of a crypto wallet. It gets real transactions that people signed: nine of them were thefts, eight were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
+**Would you sign this?** An AI agent is the second signer of a crypto wallet. It gets real transactions that people signed: ten of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
 
 Nothing here is simulated data. Every transaction, balance and storage slot comes from Ethereum, and the chain has already given the right answers.
 

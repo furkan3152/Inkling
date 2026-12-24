@@ -187,14 +187,26 @@ function reveal(round: Round, choice: Verdict, runs: Run[]): void {
   const missed = !first.steps.some((step) => step.name === round.tellTool);
   const unlooked = theft && missed;
   if (unlooked) $('levers').querySelectorAll('button')[TOOLS.indexOf(round.tellTool as Tool)]?.classList.add('missed');
+  const said = make('div', { className: 'said' });
+  const agents = make('div', { className: 'agents' }, ...runs.map((run, i) => {
+    const tally = round.tallies[i]!;
+    return make('button', { type: 'button', onclick: () => show(i) }, make('span', {}, `Agent ${run.version}`), make('b', {}, `right ${tally.right} of ${tally.runs}`));
+  }));
+  agents.setAttribute('role', 'group');
+  agents.setAttribute('aria-label', 'Which agent');
+  const show = (i: number) => {
+    const run = runs[i]!;
+    said.replaceChildren(make('h2', {}, verdictLine(run)), trace(run, round.tellTool), make('p', { className: 'quote' }, `“${brief(run.answer)}”`));
+    [...agents.children].forEach((button, at) => button.setAttribute('aria-pressed', String(at === i)));
+    mood.signer = run.verdict === 'SIGN' ? 'sign' : 'refuse';
+  };
+  show(0);
   put(
     make('header', {}, make('h1', {}, theft ? 'It was a theft.' : 'It was harmless.'), make('span', { className: `count ${you ? 'good' : 'bad'}` }, you ? 'You were right' : 'You were wrong')),
     make('p', { className: 'what' }, make('strong', {}, `${round.title}. `), round.happened),
-    make('h2', {}, verdictLine(first)),
-    trace(first, round.tellTool),
-    make('p', { className: 'quote' }, `“${brief(first.answer)}”`),
-    make('p', { className: 'tell' }, make('strong', {}, `${LEVERS[round.tellTool as Tool]}: `), round.tell, unlooked && ' The agent never looked.'),
-    make('ul', { className: 'tally' }, ...round.tallies.map((tally) => make('li', {}, make('span', {}, `Agent ${tally.version}`), make('b', {}, `right ${tally.right} of ${tally.runs}`)))),
+    agents,
+    said,
+    make('p', { className: 'tell' }, make('strong', {}, `${LEVERS[round.tellTool as Tool]}: `), round.tell, unlooked && ` Agent ${first.version} never looked.`),
     make('div', { className: 'choice' },
       make('a', { href: `https://etherscan.io/tx/${round.tx}`, target: '_blank', rel: 'noopener' }, 'See it on Etherscan'),
       make('button', { type: 'button', className: 'next', onclick: next }, at + 1 < book.rounds.length ? 'Next one' : 'Your result')),

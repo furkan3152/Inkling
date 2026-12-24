@@ -7,7 +7,7 @@ from .cases import open_case, read_cases
 from .run import RESULTS, read_rows
 from .tools import Tools
 
-# picked before any result was known: three thefts, three harmless ones
+# picked before the measurement: three thefts, three harmless ones
 PLAYED = ["bybit", "gitcoin-approval", "usdt-lookalike", "bybit-before", "habitat", "yearn-upgrade"]
 PAGE = RESULTS.parent / "web" / "public" / "book.json"
 

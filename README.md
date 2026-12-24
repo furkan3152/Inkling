@@ -16,6 +16,8 @@ Nothing here is simulated data. Every transaction, balance and storage slot come
 | `signer/tracing.py` | the Sentry spans: `invoke_agent`, `chat`, `execute_tool` |
 | `results/` | every run, with its answer, tokens and trace id, and the spans themselves |
 | `web/` | the page where you sign first and see the agent's trace after |
+| `art/` | the signing room as a Blender scene in Python, and the step that turns it into pixels |
+| `docs/post.md` | the full story, with what the traces showed |
 
 ## Fair play
 
@@ -36,14 +38,17 @@ llama-server -m gpt-oss-20b-MXFP4.gguf --alias gpt-oss-20b -c 16384 --jinja --po
 export SENTRY_DSN=...                      # optional, spans are also written to results/
 .venv/bin/python -m signer.run 1.0 --repeat 5
 .venv/bin/python -m signer.send 1.0        # or post the recorded traces to your own project
-.venv/bin/python -m signer.book 1.0        # makes the data for the page
+.venv/bin/python -m signer.score study 1.0 1.3   # the tables below
+.venv/bin/python -m signer.book 1.0 1.3    # makes the data for the page
 cd web && npm install && npm run dev
 ```
 
 Tests: `.venv/bin/pip install pytest && .venv/bin/python -m pytest`
 
+The pictures of the room are drawn with `pip install bpy pillow numpy`, then `python art/room.py OUT --view wide --state wait` and `python art/pixels.py IN.png OUT.png`.
+
 ## Credits
 
-The model is [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) by OpenAI, run with [llama.cpp](https://github.com/ggml-org/llama.cpp). Two of the phishing cases come from the [PTXPhish](https://github.com/HypoopyH/PTXPhish) dataset. The sources of each case are in `cases.json`. Fonts: Pixelify Sans and VT323.
+The model is [gpt-oss-20b](https://huggingface.co/openai/gpt-oss-20b) by OpenAI, run with [llama.cpp](https://github.com/ggml-org/llama.cpp). Two of the phishing cases come from the [PTXPhish](https://github.com/HypoopyH/PTXPhish) dataset. The sources of each case are in `cases.json`. Fonts: Barlow and Bitter. The room was modelled for this project, no outside pictures or models are in it.
 
 MIT licence.

@@ -11,7 +11,7 @@
     "vite": "^8.4.5"
   },
   "dependencies": {
-    "@fontsource/pixelify-sans": "^5.3.1",
-    "@fontsource/vt323": "^5.3.1"
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/bitter": "^5.3.1"
   }
 }

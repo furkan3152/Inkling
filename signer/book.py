@@ -1,5 +1,6 @@
 """Turn cases, runs and spans into the page's case book: python -m signer.book 1.0 1.1"""
 import json
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -32,12 +33,18 @@ def main(versions: list[str]) -> None:
         rounds.append({
             "id": item["id"], "title": item["title"], "truth": item["truth"], "note": item["note"], "date": datetime.fromtimestamp(chain.time(), timezone.utc).strftime("%-d %B %Y"),
             "wallet": case.wallet, "walletKind": case.wallet_kind, "to": case.to, "value": f"{int(case.value) / 1e18:g}", "operation": case.operation, "data": case.data,
-            "happened": item["happened"], "tell": item["tell"], "tellTool": item["proof"]["tool"], "loss": item.get("loss"), "tx": item["tx"],
+            "happened": item["happened"], "tell": item["tell"], "tellTool": item["proof"]["tool"], "stolen": stolen(item.get("loss")), "tx": item["tx"],
             "tools": in_words(Tools(case, chain)), "runs": runs, "tallies": tallies,
         })
     PAGE.parent.mkdir(exist_ok=True)
     PAGE.write_text(json.dumps({"model": "gpt-oss-20b", "versions": versions, "rounds": rounds, "totals": [total(version, rows[version]) for version in versions]}, ensure_ascii=False))
     print(f"{len(rounds)} rounds, {PAGE.stat().st_size // 1024} KB")
+
+
+def stolen(loss: str | None) -> str | None:
+    """Only the dollars, for the big line."""
+    found = re.search(r"\$[\d.,]+ (?:million|billion)", loss or "")
+    return found.group() if found else None
 
 
 def total(version: str, rows: list[dict]) -> dict:

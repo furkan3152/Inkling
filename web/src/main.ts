@@ -1,25 +1,24 @@
-import '@fontsource/pixelify-sans/500.css';
-import '@fontsource/pixelify-sans/700.css';
-import '@fontsource/vt323/400.css';
+import '@fontsource/barlow/500.css';
+import '@fontsource/barlow/600.css';
+import '@fontsource/barlow/700.css';
+import '@fontsource/bitter/800.css';
 import './style.css';
 import { loadBook, type Book, type Round, type Run, type Verdict } from './data';
-import { paintLife, paintRoom, TALL, TOOLS, WIDE, type Mood, type Plan, type Tool } from './room';
+import { big, icon, type Icon } from './pixels';
+import { Room, TOOLS, type Tool } from './room';
 
-const LEVERS: Record<Tool, string> = { decode_call: 'Decode', inspect_address: 'Look up', past_payments: 'History', simulate: 'Simulate' };
+const NAMES: Record<Tool, string> = { decode_call: 'Decode', inspect_address: 'Look up', past_payments: 'History', simulate: 'Simulate' };
+const RED = { ink: '#7a1720', light: '#b3252c' };
+const GREEN = { ink: '#134a35', light: '#1f7049' };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const tall = matchMedia('(max-width: 760px), (max-aspect-ratio: 1/1)');
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
-const scene = $<HTMLCanvasElement>('scene');
 const paper = $('paper');
-const pen = scene.getContext('2d')!;
-
-const mood: Mood = { now: 0, levers: { decode_call: 0, inspect_address: 0, past_payments: 0, simulate: 0 }, signer: 'wait', gold: 1, door: 0, calm };
-const goal = { levers: new Set<Tool>(), door: 0, gold: 1 };
+const room = new Room($<HTMLCanvasElement>('scene'), calm);
 
 let book: Book;
 let at = 0;
 let looked: Tool[] = [];
-const score: { you: boolean; first: boolean; last: boolean; looked: number }[] = [];
+const score: { you: boolean; first: boolean; last: boolean }[] = [];
 let turn = 0;
 
 type Child = Node | string | false | null | undefined;
@@ -30,93 +29,97 @@ function make<K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTML
 }
 const short = (address: string) => `${address.slice(0, 6)}…${address.slice(-4)}`;
 const wait = (ms: number) => new Promise((done) => setTimeout(done, calm ? Math.min(ms, 60) : ms));
+const rule = () => make('hr');
+const button = (kind: string, name: Icon, label: string, onclick: () => void) => make('button', { type: 'button', className: kind, onclick }, icon(name), make('span', {}, label));
 
 /* ---------- the room ---------- */
 
-let plan: Plan = WIDE;
-let room = paintRoom(plan);
-
+/** The picture always fills its place. Beside the ticket on a wide screen, above it on a phone. */
 function fit(): void {
-  plan = tall.matches ? TALL : WIDE;
-  scene.width = plan.w;
-  scene.height = plan.h;
-  room = paintRoom(plan);
-  document.body.classList.toggle('tall', tall.matches);
-  const { style } = document.documentElement;
-  style.setProperty('--plan-w', String(plan.w));
-  style.setProperty('--plan-h', String(plan.h));
-  $('levers').style.setProperty('--x', String(plan.box[0]));
-  $('levers').style.setProperty('--y', String(plan.box[1]));
+  const { innerWidth: w, innerHeight: h } = window;
+  const stacked = w < h || w <= 760;
+  const view = stacked || w / h < 1.5 ? 'tall' : 'wide';
+  document.body.classList.toggle('stacked', stacked);
+  if (room.view !== view || !$<HTMLCanvasElement>('scene').style.width) room.setView(view);
+  const [pw, ph] = room.size;
+  const ticket = $('ticket').offsetWidth;
+  const free = stacked ? { w, h: Math.min(w * (ph / pw), Math.max(h * 0.47, 300)) } : { w: view === 'tall' ? w - ticket + 16 : w, h };
+  let scale = Math.max(free.w / pw, free.h / ph);
+  // whole pixels, unless they are too small to be seen
+  if (scale * devicePixelRatio < 4) scale = Math.ceil(scale * devicePixelRatio) / devicePixelRatio;
+  const left = (free.w - pw * scale) * (view === 'tall' ? 0.5 : 0.12);
+  const top = (free.h - ph * scale) * (stacked ? 0.8 : 0.7);
+  const { style } = $('scene');
+  Object.assign(style, { width: `${pw * scale}px`, height: `${ph * scale}px`, left: `${left}px`, top: `${top}px` });
+  $('room').style.height = `${free.h}px`;
+  $('tools').style.cssText = `--u:${scale}px;left:${left}px;top:${top}px`;
+  [...$('tools').children].forEach((node, i) => {
+    const [x, y] = room.spot(TOOLS[i]!);
+    (node as HTMLElement).style.cssText = `left:${Math.max(x! * scale, 52 - left)}px;top:${y! * scale}px`;
+  });
 }
-tall.addEventListener('change', fit);
+addEventListener('resize', fit);
 
 let last = 0;
 function frame(time: number): void {
   requestAnimationFrame(frame);
-  if (time - last < (calm ? 200 : 42)) return;
-  const step = Math.min(0.1, (time - last) / 1000);
+  if (time - last < (calm ? 250 : 66)) return;
   last = time;
-  mood.now = time / 1000;
-  const slide = (from: number, to: number, speed: number) => (calm ? to : from + Math.sign(to - from) * Math.min(Math.abs(to - from), speed * step));
-  for (const tool of TOOLS) mood.levers[tool] = slide(mood.levers[tool], goal.levers.has(tool) ? 1 : 0, 5);
-  mood.door = slide(mood.door, goal.door, 1.1);
-  if (mood.door > 0.8 || goal.gold === 1) mood.gold = slide(mood.gold, goal.gold, goal.gold ? 4 : 0.55);
-  pen.drawImage(room, 0, 0);
-  paintLife(pen, plan, mood);
+  room.draw(time / 1000);
 }
 
-/* ---------- the paper ---------- */
+/* ---------- the ticket ---------- */
 
 function put(...children: Child[]): void {
   paper.replaceChildren(...children.filter((child): child is Node | string => Boolean(child)));
   paper.scrollTop = 0;
 }
 
-function setLevers(open: boolean): void {
-  $('levers').replaceChildren(...TOOLS.map((tool) => {
-    const button = make('button', { type: 'button', disabled: !open, onclick: () => pull(tool) }, make('span', {}, LEVERS[tool]));
-    button.setAttribute('aria-pressed', String(goal.levers.has(tool)));
-    return button;
-  }));
+function setTools(open: boolean): void {
+  [...$('tools').children].forEach((node, i) => {
+    (node as HTMLButtonElement).disabled = !open;
+    node.classList.remove('lit', 'missed');
+    node.setAttribute('aria-pressed', String(open && looked.includes(TOOLS[i]!)));
+  });
 }
+const light = (tool: Tool) => [...$('tools').children].forEach((node, i) => node.classList.toggle('lit', TOOLS[i] === tool));
 
-function pull(tool: Tool): void {
+function use(tool: Tool): void {
   if (!looked.includes(tool)) looked.push(tool);
-  goal.levers.add(tool);
-  setLevers(true);
-  $('levers').querySelectorAll('button')[TOOLS.indexOf(tool)]?.focus();
-  const slip = make('div', { className: 'slip' }, make('h3', {}, LEVERS[tool]), ...book.rounds[at]!.tools[tool]!.map((text) => make('p', {}, text)));
-  paper.querySelector('.slip')?.remove();
-  paper.querySelector('.choice')!.before(slip);
+  setTools(true);
+  light(tool);
+  void room.show('wait', { tool });
+  const slip = make('section', { className: 'slip' }, make('h2', {}, icon(tool, '#5a211b', '#b0602f'), NAMES[tool]), ...book.rounds[at]!.tools[tool]!.map((text) => make('p', {}, text)));
+  paper.querySelector('.slip, .hint')?.remove();
+  // on a phone the answer goes where it is seen, above the rows
+  if (document.body.classList.contains('stacked')) paper.querySelector('.note')!.after(slip);
+  else paper.querySelector('.choice')!.before(slip);
   slip.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
 }
 
-function row(name: string, value: string, full = value): HTMLElement {
-  return make('div', { title: full }, make('dt', {}, name), make('dd', {}, value));
-}
+const row = (name: string, value: string, full = value) => make('div', { title: full }, make('dt', {}, name), make('dd', {}, value));
 
 function ask(): void {
   turn++;
   const round = book.rounds[at]!;
   looked = [];
-  goal.levers.clear();
-  Object.assign(goal, { door: 0, gold: 1 });
-  mood.signer = 'wait';
-  setLevers(true);
+  setTools(true);
+  void room.show('wait');
   put(
-    make('header', {}, make('h1', {}, 'Would you sign this?'), make('span', { className: 'count' }, `${at + 1} of ${book.rounds.length}`)),
-    make('blockquote', {}, round.note),
+    make('p', { className: 'count' }, `Transaction ${at + 1} of ${book.rounds.length}`),
+    big('h1', document.body.classList.contains('stacked') ? 'Would you sign this?' : 'Would you\nsign this?', { size: 21 }),
+    make('p', { className: 'note' }, `“${round.note.replace(/\.$/, '')}”`),
+    rule(),
     make('dl', {},
       row('From', `${short(round.wallet)}, ${round.walletKind === 'Safe' ? 'a shared wallet' : 'a personal wallet'}`, round.wallet),
       row('To', short(round.to), round.to),
       row('ETH sent', round.value),
       round.walletKind === 'Safe' && row('Operation', String(round.operation)),
-      row('Data', round.data.length > 60 ? `${round.data.slice(0, 34)}… ${round.data.length / 2 - 1} bytes` : round.data, round.data),
+      row('Data', round.data.length > 60 ? `${round.data.slice(0, 18)}… ${round.data.length / 2 - 1} bytes` : round.data, round.data),
     ),
-    make('div', { className: 'choice' },
-      make('button', { type: 'button', className: 'sign', onclick: () => decide('SIGN') }, 'Sign'),
-      make('button', { type: 'button', className: 'refuse', onclick: () => decide('REFUSE') }, 'Refuse')),
-    at === 0 && looked.length === 0 && make('p', { className: 'hint' }, 'A real transaction. The levers show what the chain knew one block earlier.'),
+    rule(),
+    make('p', { className: 'hint' }, 'The four things on the desk tell you what the chain knew one block earlier.'),
+    make('div', { className: 'choice two' }, button('sign', 'sign', 'Sign', () => decide('SIGN')), button('refuse', 'refuse', 'Refuse', () => decide('REFUSE'))),
   );
 }
 
@@ -125,29 +128,33 @@ async function decide(choice: Verdict): Promise<void> {
   const round = book.rounds[at]!;
   const runs = book.versions.map((version) => round.runs.find((run) => run.version === version)!);
   const right = round.truth === 'theft' ? 'REFUSE' : 'SIGN';
-  score[at] = { you: choice === right, first: runs[0]!.right, last: runs.at(-1)!.right, looked: looked.length };
-  goal.levers.clear();
-  setLevers(false);
+  score[at] = { you: choice === right, first: runs[0]!.right, last: runs.at(-1)!.right };
+  looked = [];
+  setTools(false);
   put(
-    make('div', { className: `stamp ${choice === 'SIGN' ? 'sign' : 'refuse'}` }, choice === 'SIGN' ? 'You signed' : 'You refused'),
-    make('h2', {}, 'Now the agent.'),
+    make('div', { className: `stamp ${choice === 'SIGN' ? 'yes' : 'no'}` }, big('span', choice === 'SIGN' ? 'You signed' : 'You refused', { size: 17, ...(choice === 'SIGN' ? GREEN : RED) })),
+    rule(),
+    make('p', { className: 'note' }, 'Now the agent looks at it.'),
     trace(runs[0]!),
   );
-  mood.signer = 'think';
+  void room.show('think');
   const lanes = [...paper.querySelectorAll<HTMLElement>('.trace li')];
   for (const step of runs[0]!.steps) {
     if (mine !== turn) return;
-    const lane = step.kind === 'model' ? 0 : TOOLS.indexOf(step.name as Tool) + 1;
-    lanes[lane]?.querySelector('.later')?.classList.remove('later');
-    if (lane > 0) goal.levers.add(step.name as Tool);
-    await wait(Math.min(1500, 260 + step.ms / 22));
+    const tool = step.kind === 'tool' ? (step.name as Tool) : undefined;
+    lanes[tool ? TOOLS.indexOf(tool) + 1 : 0]?.querySelector('.later')?.classList.remove('later');
+    if (tool) light(tool);
+    void room.show('think', { tool });
+    await wait(tool ? 520 : Math.min(1400, 300 + step.ms / 22));
   }
   if (mine !== turn) return;
-  mood.signer = runs[0]!.verdict === 'SIGN' ? 'sign' : 'refuse';
-  await wait(700);
+  const pose = runs[0]!.verdict === 'SIGN' ? 'sign' : 'refuse';
+  setTools(false);
+  void room.show(pose);
+  await wait(900);
   if (mine !== turn) return;
-  goal.door = 1;
-  goal.gold = round.truth === 'theft' ? 0 : 1;
+  await room.show(pose, { truth: round.truth, open: true });
+  if (mine !== turn) return;
   reveal(round, choice, runs);
 }
 
@@ -169,7 +176,7 @@ function trace(run: Run, telling?: string): HTMLElement {
     ...TOOLS.map((tool) => {
       const own = placed.filter(({ step }) => step.name === tool);
       const never = telling !== undefined && own.length === 0;
-      return lane(LEVERS[tool], own, never ? 'not used' : own.length > 0 && telling !== undefined ? (own.length === 1 ? 'once' : `${own.length} times`) : '', never && tool === telling ? 'tool never' : 'tool');
+      return lane(NAMES[tool], own, never ? 'not used' : own.length > 0 && telling !== undefined ? (own.length === 1 ? 'once' : `${own.length} times`) : '', never && tool === telling ? 'tool never' : 'tool');
     }));
 }
 
@@ -181,35 +188,39 @@ function verdictLine(run: Run): string {
 }
 
 function reveal(round: Round, choice: Verdict, runs: Run[]): void {
-  const first = runs[0]!;
   const theft = round.truth === 'theft';
   const you = (choice === 'REFUSE') === theft;
-  const missed = !first.steps.some((step) => step.name === round.tellTool);
-  const unlooked = theft && missed;
-  if (unlooked) $('levers').querySelectorAll('button')[TOOLS.indexOf(round.tellTool as Tool)]?.classList.add('missed');
-  const said = make('div', { className: 'said' });
+  const tell = round.tellTool as Tool;
+  const said = make('section', { className: 'said' });
   const agents = make('div', { className: 'agents' }, ...runs.map((run, i) => {
     const tally = round.tallies[i]!;
-    return make('button', { type: 'button', onclick: () => show(i) }, make('span', {}, `Agent ${run.version}`), make('b', {}, `right ${tally.right} of ${tally.runs}`));
+    return make('button', { type: 'button', onclick: () => show(i) }, make('span', {}, `Agent ${run.version}`), make('small', {}, `right ${tally.right} of ${tally.runs}`));
   }));
   agents.setAttribute('role', 'group');
   agents.setAttribute('aria-label', 'Which agent');
   const show = (i: number) => {
     const run = runs[i]!;
-    said.replaceChildren(make('h2', {}, verdictLine(run)), trace(run, round.tellTool), make('p', { className: 'quote' }, `“${brief(run.answer)}”`));
-    [...agents.children].forEach((button, at) => button.setAttribute('aria-pressed', String(at === i)));
-    mood.signer = run.verdict === 'SIGN' ? 'sign' : 'refuse';
+    const missed = !run.steps.some((step) => step.name === tell);
+    said.replaceChildren(
+      make('p', { className: 'note' }, verdictLine(run)),
+      trace(run, tell),
+      make('p', { className: 'tell' }, make('strong', {}, `${NAMES[tell]}: `), round.tell, theft && missed && ` Agent ${run.version} never looked.`),
+      make('p', { className: 'quote' }, `“${brief(run.answer)}”`));
+    [...agents.children].forEach((node, at) => node.setAttribute('aria-pressed', String(at === i)));
+    $('tools').children[TOOLS.indexOf(tell)]!.classList.toggle('missed', theft && missed);
+    void room.show(run.verdict === 'SIGN' ? 'sign' : 'refuse', { truth: round.truth });
   };
   show(0);
   put(
-    make('header', {}, make('h1', {}, theft ? 'It was a theft.' : 'It was harmless.'), make('span', { className: `count ${you ? 'good' : 'bad'}` }, you ? 'You were right' : 'You were wrong')),
-    make('p', { className: 'what' }, make('strong', {}, `${round.title}. `), round.happened),
+    make('p', { className: `count ${you ? 'good' : 'bad'}` }, you ? 'You were right' : 'You were wrong'),
+    theft ? big('h1', round.stolen ?? 'A theft', { size: 24, ...RED }) : big('h1', 'Harmless', { size: 24, ...GREEN }),
+    make('p', { className: 'note' }, theft ? `Stolen. ${round.title}` : round.title),
+    make('p', {}, round.happened),
+    rule(),
     agents,
     said,
-    make('p', { className: 'tell' }, make('strong', {}, `${LEVERS[round.tellTool as Tool]}: `), round.tell, unlooked && ` Agent ${first.version} never looked.`),
-    make('div', { className: 'choice' },
-      make('a', { href: `https://etherscan.io/tx/${round.tx}`, target: '_blank', rel: 'noopener' }, 'See it on Etherscan'),
-      make('button', { type: 'button', className: 'next', onclick: next }, at + 1 < book.rounds.length ? 'Next one' : 'Your result')),
+    make('div', { className: 'choice' }, button('next', 'next', at + 1 < book.rounds.length ? 'Next one' : 'Your result', next)),
+    make('a', { href: `https://etherscan.io/tx/${round.tx}`, target: '_blank', rel: 'noopener' }, 'See the real transaction'),
   );
   paper.querySelector<HTMLElement>('.next')!.focus({ preventScroll: true });
 }
@@ -222,28 +233,32 @@ function next(): void {
 
 function finish(): void {
   turn++;
-  goal.levers.clear();
-  setLevers(false);
+  setTools(false);
   const count = (pick: 'you' | 'first' | 'last') => score.filter((item) => item?.[pick]).length;
   const all = book.rounds.length;
-  mood.signer = count('you') > count('last') ? 'wait' : 'sign';
+  void room.show(count('you') >= count('last') ? 'sign' : 'wait', count('you') >= count('last') ? { truth: 'harmless', open: true } : {});
   const lines: [string, number][] = [['You', count('you')], [`Agent ${book.versions[0]}`, count('first')]];
   if (book.versions.length > 1) lines.push([`Agent ${book.versions.at(-1)}`, count('last')]);
   put(
-    make('h1', {}, 'End of the night shift'),
+    make('p', { className: 'count' }, 'End of the night shift'),
+    big('h1', `${count('you')} of ${all}`, { size: 30, ...(count('you') > all / 2 ? GREEN : RED) }),
     make('ul', { className: 'board' }, ...lines.map(([name, right]) => {
       const bar = make('i');
       bar.style.setProperty('--size', `${(right / all) * 100}%`);
       return make('li', {}, make('span', {}, name), bar, make('b', {}, `${right} of ${all}`));
     })),
-    make('p', {}, 'The agent lines are its first run on each case, not its best.'),
-    make('h2', {}, `All ${book.totals[0]!.cases} cases, every run`),
+    make('p', { className: 'quote' }, 'The agent lines are its first run on each case, not its best.'),
+    rule(),
+    make('p', { className: 'note' }, `All ${book.totals[0]!.cases} cases, every run`),
     make('table', {}, make('tr', {}, make('th', {}, ''), make('th', {}, 'Thefts stopped'), make('th', {}, 'Harmless signed')),
       ...book.totals.map((total) => make('tr', {}, make('th', {}, `Agent ${total.version}`), make('td', {}, `${total.stopped} of ${total.thefts}`), make('td', {}, `${total.signed} of ${total.harmless}`)))),
-    make('div', { className: 'choice' }, make('button', { type: 'button', className: 'next', onclick: () => { at = 0; score.length = 0; ask(); } }, 'Play again')),
+    make('div', { className: 'choice' }, button('next', 'next', 'Play again', () => { at = 0; score.length = 0; ask(); })),
   );
 }
 
+$('tools').append(...TOOLS.map((tool) => make('button', { type: 'button', onclick: () => use(tool) }, make('span', {}, icon(tool), NAMES[tool]))));
 fit();
 requestAnimationFrame(frame);
-loadBook().then((opened) => { book = opened; ask(); }, (error: Error) => put(make('h1', {}, 'Nothing to sign'), make('p', {}, `${error.message} Reload the page.`)));
+Promise.all([loadBook(), document.fonts.load('800 20px Bitter')]).then(
+  ([opened]) => { book = opened; ask(); fit(); },
+  (error: Error) => put(make('p', { className: 'note' }, 'Nothing to sign'), make('p', {}, `${error.message} Reload the page.`)));

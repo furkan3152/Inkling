@@ -3,6 +3,7 @@
 Every shape and surface is made here, no outside models or pictures.
 """
 import argparse
+import json
 import math
 import random
 import time
@@ -10,8 +11,10 @@ from pathlib import Path
 
 import bpy
 import bmesh
+from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Matrix, Vector
 
+MARKS = {}
 SIZES = {"wide": (480, 270), "tall": (240, 280)}
 TOOLS = ("decode", "look", "history", "simulate")
 
@@ -501,7 +504,7 @@ def banker_lamp(kit):
 
 def cipher_machine(kit):
     """Decode: a small machine with keys and lamps."""
-    x, y = -0.7, 0.02
+    x, y = -0.7, 0.1
     box((x, y, 0.8), (0.27, 0.27, 0.09), kit.trim, 0.012, (0, 0, 12))
     base = Matrix.Translation((x, y, 0.8)) @ Matrix.Rotation(math.radians(12), 4, "Z")
     box(base @ Vector((0, 0.015, 0.05)), (0.235, 0.225, 0.012), kit.ink, 0.004, (0, 0, 12))
@@ -518,7 +521,7 @@ def cipher_machine(kit):
 
 def magnifier(kit):
     """Look up."""
-    x, y, z = 0.6, 0.06, 0.79
+    x, y, z = 0.5, 0.15, 0.79
     ring((x, y, z), 0.075, 0.011, kit.brass, (14, 0, 0))
     ball((x, y, z), (0.07, 0.07, 0.008), kit.clear, (14, 0, 0))
     rod((x + 0.055, y - 0.055, z - 0.012), (x + 0.16, y - 0.16, z - 0.02), 0.013, kit.red_leather)
@@ -540,7 +543,7 @@ def ledger(kit):
 
 def globe(kit, state):
     """Simulate: a small copy of the vault under glass."""
-    x, y, z = 0.68, 0.42, 0.757
+    x, y, z = 0.6, 0.42, 0.757
     lathe((x, y, z), [(0, 0), (0.105, 0), (0.108, 0.02), (0.09, 0.035), (0.09, 0.05), (0.0, 0.05)], kit.trim)
     ring((x, y, z + 0.052), 0.088, 0.007, kit.brass)
     small = Vector((x, y, z + 0.115))
@@ -561,8 +564,8 @@ def small_things(kit):
     tube((0.98, 0.1, 0.842), 0.045, 0.002, kit.coffee)
     ring((1.04, 0.1, 0.807), 0.028, 0.008, kit.ceramic, (90, 0, 0))
     # ink, pen stand, two stamps
-    lathe((0.47, 0.56, 0.757), [(0, 0), (0.05, 0), (0.05, 0.045), (0.022, 0.055), (0.022, 0.07), (0, 0.07)], glass("ink glass", "#29507a", 0.5))
-    rod((0.48, 0.56, 0.8), (0.56, 0.6, 1.0), 0.004, kit.old_paper, 0.013)
+    lathe((0.42, 0.6, 0.757), [(0, 0), (0.05, 0), (0.05, 0.045), (0.022, 0.055), (0.022, 0.07), (0, 0.07)], glass("ink glass", "#29507a", 0.5))
+    rod((0.43, 0.6, 0.8), (0.51, 0.64, 1.0), 0.004, kit.old_paper, 0.013)
     for i, mat in enumerate((kit.leather, kit.red)):
         px = -1.05 + i * 0.12
         box((px, -0.12 + i * 0.03, 0.772), (0.075, 0.06, 0.03), kit.trim, 0.006, (0, 0, 10))
@@ -760,7 +763,7 @@ def head(kit, neck, pose):
     grid(c + Vector((0, 0.005, 0.118)), 40, 8, brim, kit.visor).modifiers.new("thick", "SOLIDIFY").thickness = 0.006
     rod(c + Vector((0.1, 0.05, 0.12)), c + Vector((0.115, 0.05, 0.25)), 0.005, kit.steel)
     bulb = {"wait": ("#22e07c", 0.4), "think": ("#ffa010", 0.7), "sign": ("#22e07c", 0.6), "refuse": ("#ff2008", 0.8)}[pose]
-    ball(c + Vector((0.115, 0.05, 0.262)), 0.019, glow("antenna", *bulb))
+    MARKS["antenna"] = ball(c + Vector((0.115, 0.05, 0.262)), 0.019, glow("antenna", *bulb))
     tilt = {"wait": (0, 0, 4), "think": (5, 5, 8), "sign": (7, 0, 5), "refuse": (-3, -3, 7)}[pose]
     turn = Matrix.Translation(neck) @ Matrix.Rotation(math.radians(tilt[2]), 4, "Z") @ Matrix.Rotation(math.radians(tilt[1]), 4, "Y") @ Matrix.Rotation(math.radians(tilt[0]), 4, "X") @ Matrix.Translation(-neck)
     bpy.context.view_layer.update()
@@ -773,7 +776,7 @@ def face(kit, at, pose):
     low = -0.018 if pose in ("think", "sign") else 0.012
     tall = {"wait": 0.06, "think": 0.04, "sign": 0.034, "refuse": 0.044}[pose]
     for sx in (-1, 1):
-        box(at + Vector((sx * 0.052, 0, low)), (0.034, 0.006, tall), ink, 0.003)
+        MARKS["left eye" if sx < 0 else "right eye"] = box(at + Vector((sx * 0.052, 0, low)), (0.034, 0.006, tall), ink, 0.003)
         if pose == "refuse":
             box(at + Vector((sx * 0.052, 0, low + 0.04)), (0.056, 0.006, 0.011), ink, 0.002, (0, sx * -18, 0))
     if pose == "sign":
@@ -796,6 +799,9 @@ STATES = {
 }
 
 
+SPOTS = {"decode": (-0.7, 0.1, 0.86), "look": (0.5, 0.15, 0.8), "history": (-0.6, 0.5, 0.82), "simulate": (0.6, 0.42, 0.86)}
+
+
 def light(kit, truth, door, alarm, used):
     lamp((-0.95, 0.38, 1.07), "#ff9c3e", 26, 0.05)
     lamp((-0.95, 0.38, 1.34), "#6fe09a", 1.5, 0.1)
@@ -807,13 +813,13 @@ def light(kit, truth, door, alarm, used):
     lamp((1.75, 1.7, 2.35), "#ff9d4a", 15, 0.12)
     lamp((-0.35, 2.3, 2.6), "#4fa0ff", 12, 0.3, "AREA", (0, 1.1, 1.2))
     if truth == "harmless":
-        lamp((0, BACK + 0.2, 1.95), "#ff9a1c", 34 * door, 0.35)
-        lamp((0.05, BACK - 0.5, 1.75), "#ffa52c", 14 * door, 0.3)
+        lamp((0, BACK + 0.2, 1.95), "#ffab1c", 17 * door, 0.35)
+        lamp((0.05, BACK - 0.5, 1.75), "#ffa52c", 12 * door, 0.3)
     if truth == "theft":
         lamp((0.86, BACK - 0.3, 2.42), "#ff2a18", 60 * door * alarm, 0.08)
         lamp((0, BACK + 0.7, 2.1), "#ff3018", 22 * door * (0.35 + 0.65 * alarm), 0.3)
         lamp((0.9, 0.9, 2.3), "#ff2a18", 11 * door * alarm, 0.2)
-    spots = {"decode": (-0.66, -0.04, 1.02), "look": (0.6, 0.02, 0.98), "history": (-0.6, 0.44, 1.02), "simulate": (0.66, 0.36, 1.08)}
+    spots = {"decode": (-0.66, 0.04, 1.02), "look": (0.5, 0.11, 0.98), "history": (-0.6, 0.44, 1.02), "simulate": (0.58, 0.36, 1.08)}
     if used:
         lamp(spots[used], "#8ff5ff", 3.4, 0.04)
 
@@ -855,6 +861,25 @@ def build(view, state, used=None):
     camera(view)
 
 
+def places(view):
+    """Where the page finds things in the picture, in its pixels."""
+    w, h = SIZES[view]
+    camera_ = bpy.context.scene.camera
+    bpy.context.scene.render.resolution_x, bpy.context.scene.render.resolution_y = w, h
+    bpy.context.view_layer.update()
+
+    def spot(point):
+        x, y, _ = world_to_camera_view(bpy.context.scene, camera_, Vector(point))
+        return x * w, (1 - y) * h
+
+    found = {name: [round(v, 1) for v in spot(at)] for name, at in SPOTS.items()}
+    for name, ob in MARKS.items():
+        corners = [spot(ob.matrix_world @ Vector(c)) for c in ob.bound_box]
+        xs, ys = zip(*corners)
+        found[name] = [round(min(xs)), round(min(ys)), round(max(xs)) - round(min(xs)), round(max(ys)) - round(min(ys))]
+    return found
+
+
 def render(out, view, samples, scale, threads):
     scene = bpy.context.scene
     scene.render.engine = "CYCLES"
@@ -883,13 +908,16 @@ if __name__ == "__main__":
     parser.add_argument("--samples", type=int, default=48)
     parser.add_argument("--scale", type=int, default=3)
     parser.add_argument("--threads", type=int, default=0)
-    parser.add_argument("--save", action="store_true", help="keep the scene as a .blend file")
+    parser.add_argument("--places", action="store_true", help="only print where things are")
     options = parser.parse_args()
     options.out.mkdir(parents=True, exist_ok=True)
     for name in options.state:
         started = time.time()
         build(options.view, name, options.used)
         built = time.time()
+        if options.places:
+            print("PLACES", options.view, name, json.dumps(places(options.view)), flush=True)
+            continue
         tail = f"+{options.used}" if options.used else ""
         render(options.out.resolve() / f"{options.view}-{name}{tail}.png", options.view, options.samples, options.scale, options.threads)
         print(f"{name}{tail}: built in {built - started:.0f} s, drawn in {time.time() - built:.0f} s", flush=True)

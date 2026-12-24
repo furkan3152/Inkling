@@ -5,7 +5,7 @@ export interface Tally { version: string; runs: number; right: number; proven: n
 export interface Round {
   id: string; title: string; truth: 'theft' | 'harmless'; note: string; date: string;
   wallet: string; walletKind: string; to: string; value: string; operation: number; data: string;
-  happened: string; tell: string; tellTool: string; loss?: string; tx: string;
+  happened: string; tell: string; tellTool: string; stolen?: string | null; tx: string;
   tools: Record<string, string[]>;
   runs: Run[]; tallies: Tally[];
 }

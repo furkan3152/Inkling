@@ -86,6 +86,7 @@ table { border-collapse: collapse; width: 100%; } th { font-weight: 500; text-al
 .stacked #tools span { font-size: 14px; padding: 2px 7px 3px 5px; gap: 4px; }
 .stacked #tools .icon { width: 20px; }
 .stacked #tools span { bottom: calc(-8 * var(--u)); }
-.stacked .choice { position: sticky; bottom: 0; z-index: 1; background: #f4e5c2; box-shadow: 0 0 0 7px #f4e5c2; }
+.stacked .choice:not(.two) { position: static; box-shadow: none; background: none; }
+.stacked .choice.two { position: sticky; bottom: 0; z-index: 1; background: #f4e5c2; box-shadow: 0 0 0 7px #f4e5c2; }
 .stacked #tools button { height: calc(30 * var(--u)); }
 @media (prefers-reduced-motion: reduce) { .stamp, #tools .missed span { animation: none; } }

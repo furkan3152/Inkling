@@ -1,0 +1,40 @@
+{
+ "method": "debug_traceCall",
+ "params": [
+  {
+   "from": "0x4f4216614a6d843b610a4c436695a634663d9267",
+   "to": "0x2b82e507084b2d2dd877af237ad4720e028acfd0",
+   "gas": "0x88a2",
+   "value": "0xf95e0a1a4c4d97606",
+   "data": "0x5fba79f5"
+  },
+  "0x101295e",
+  {
+   "tracer": "prestateTracer",
+   "tracerConfig": {
+    "diffMode": true
+   }
+  }
+ ],
+ "answer": {
+  "post": {
+   "0x1661f1b207629e4f385da89cff535c8e5eb23ee3": {
+    "balance": "0x10fe8f7565e16055aa"
+   },
+   "0x4f4216614a6d843b610a4c436695a634663d9267": {
+    "balance": "0x2386f26fc10000",
+    "nonce": 3
+   }
+  },
+  "pre": {
+   "0x1661f1b207629e4f385da89cff535c8e5eb23ee3": {
+    "balance": "0x168aed3c11c86dfa4",
+    "nonce": 1018
+   },
+   "0x4f4216614a6d843b610a4c436695a634663d9267": {
+    "balance": "0xf96042897349a7606",
+    "nonce": 2
+   }
+  }
+ }
+}

@@ -1,0 +1,42 @@
+{
+ "method": "debug_traceCall",
+ "params": [
+  {
+   "from": "0x1e227979f0b5bc691a70deaed2e0f39a6f538fd5",
+   "to": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+   "gas": "0x1adb0",
+   "value": "0x0",
+   "data": "0xa9059cbb000000000000000000000000d9a1c3788d81257612e2581a6ea0ada244853a910000000000000000000000000000000000000000000000000000001ae60da1cf"
+  },
+  "0x12df4d0",
+  {
+   "tracer": "callTracer",
+   "tracerConfig": {
+    "withLog": true
+   }
+  }
+ ],
+ "answer": {
+  "from": "0x1e227979f0b5bc691a70deaed2e0f39a6f538fd5",
+  "gas": "0x1adb0",
+  "gasUsed": "0xc1d7",
+  "to": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+  "input": "0xa9059cbb000000000000000000000000d9a1c3788d81257612e2581a6ea0ada244853a910000000000000000000000000000000000000000000000000000001ae60da1cf",
+  "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "logs": [
+   {
+    "address": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+    "topics": [
+     "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
+     "0x0000000000000000000000001e227979f0b5bc691a70deaed2e0f39a6f538fd5",
+     "0x000000000000000000000000d9a1c3788d81257612e2581a6ea0ada244853a91"
+    ],
+    "data": "0x0000000000000000000000000000000000000000000000000000001ae60da1cf",
+    "position": "0x0",
+    "index": "0x0"
+   }
+  ],
+  "value": "0x0",
+  "type": "CALL"
+ }
+}

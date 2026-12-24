@@ -1,0 +1,8 @@
+{
+ "method": "eth_getBalance",
+ "params": [
+  "0xbdd077f651ebe7f7b3ce16fe5f2b025be2969516",
+  "0x14e1845"
+ ],
+ "answer": "0x0"
+}

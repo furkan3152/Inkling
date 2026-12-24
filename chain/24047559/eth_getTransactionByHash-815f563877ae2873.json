@@ -1,0 +1,29 @@
+{
+ "method": "eth_getTransactionByHash",
+ "params": [
+  "0xc759515fabccf1dd41c43bdba8d73caf75670f9282d700c1c27672f47bd2ac7b"
+ ],
+ "answer": {
+  "type": "0x2",
+  "chainId": "0x1",
+  "nonce": "0x6a",
+  "gas": "0xb435",
+  "maxFeePerGas": "0x2350e403",
+  "maxPriorityFeePerGas": "0xda1fc1b",
+  "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+  "value": "0x0",
+  "accessList": [],
+  "input": "0xa9059cbb000000000000000000000000baf4b1af7e3b560d937da0458514552b6495f8b5000000000000000000000000000000000000000000000000000044364960bf80",
+  "r": "0x3206e389301efa40cad127da423062509195a3df6e171448ce18683724ea2645",
+  "s": "0x24f84feb53a7a7ff65ab300895fb488043880aa8c3e4416d62ae1cf6215516a7",
+  "yParity": "0x1",
+  "v": "0x1",
+  "hash": "0xc759515fabccf1dd41c43bdba8d73caf75670f9282d700c1c27672f47bd2ac7b",
+  "blockHash": "0x6bf24609369908aeedf0ce492e4a907be2c22ee84c586ffa5903afe035330455",
+  "blockNumber": "0x164c874",
+  "transactionIndex": "0x4c",
+  "from": "0xcb80784ef74c98a89b6ab8d96ebe890859600819",
+  "gasPrice": "0x1e57e3c8",
+  "blockTimestamp": "0x68ca89e7"
+ }
+}

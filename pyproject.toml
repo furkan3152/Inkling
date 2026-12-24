@@ -1,0 +1,13 @@
+[project]
+name = "second-signer"
+version = "1.0"
+description = "Would an AI agent have signed the thefts that people signed? Measured on real Ethereum transactions, traced with Sentry."
+requires-python = ">=3.12"
+dependencies = ["openai>=3.76", "sentry-sdk>=3.1", "eth-abi>=6", "eth-utils>=6", "pycryptodome"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["test"]

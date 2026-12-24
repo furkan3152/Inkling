@@ -1,0 +1,11 @@
+{
+ "method": "eth_call",
+ "params": [
+  {
+   "to": "0x2b82e507084b2d2dd877af237ad4720e028acfd0",
+   "data": "0x95d89b41"
+  },
+  "0x101295e"
+ ],
+ "reverted": "https://eth.drpc.org: execution reverted"
+}

@@ -1,0 +1,11 @@
+{
+ "method": "eth_call",
+ "params": [
+  {
+   "to": "0x3cb0652856d7eabe51f1e3cceda99c93b05d7cea",
+   "data": "0x313ce567"
+  },
+  "0xd0b17b"
+ ],
+ "answer": "0x020000000000000000315447c466fc2dbeeef555d65867aa27d8a465a2a314ab"
+}

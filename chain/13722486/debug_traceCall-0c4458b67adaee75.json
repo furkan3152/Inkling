@@ -1,0 +1,54 @@
+{
+ "method": "debug_traceCall",
+ "params": [
+  {
+   "from": "0x53461e4fddcc1385f1256ae24ce3505be664f249",
+   "to": "0x4b92d19c11435614cd49af1b589001b7c08cd4d5",
+   "gas": "0xff3f",
+   "value": "0x0",
+   "data": "0x395093510000000000000000000000001fcdb04d0c5364fbd92c73ca8af9baa72c269107ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+  },
+  "0xd16376",
+  {
+   "tracer": "callTracer",
+   "tracerConfig": {
+    "withLog": true
+   }
+  }
+ ],
+ "answer": {
+  "from": "0x53461e4fddcc1385f1256ae24ce3505be664f249",
+  "gas": "0xff3f",
+  "gasUsed": "0xd403",
+  "to": "0x4b92d19c11435614cd49af1b589001b7c08cd4d5",
+  "input": "0x395093510000000000000000000000001fcdb04d0c5364fbd92c73ca8af9baa72c269107ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "calls": [
+   {
+    "from": "0x4b92d19c11435614cd49af1b589001b7c08cd4d5",
+    "gas": "0x8b2d",
+    "gasUsed": "0x61fd",
+    "to": "0xc0a972a3cf8e52167589694d135abb66409f9b30",
+    "input": "0x395093510000000000000000000000001fcdb04d0c5364fbd92c73ca8af9baa72c269107ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+    "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "logs": [
+     {
+      "address": "0x4b92d19c11435614cd49af1b589001b7c08cd4d5",
+      "topics": [
+       "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+       "0x00000000000000000000000053461e4fddcc1385f1256ae24ce3505be664f249",
+       "0x0000000000000000000000001fcdb04d0c5364fbd92c73ca8af9baa72c269107"
+      ],
+      "data": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "position": "0x0",
+      "index": "0x0"
+     }
+    ],
+    "value": "0x0",
+    "type": "DELEGATECALL"
+   }
+  ],
+  "value": "0x0",
+  "type": "CALL"
+ }
+}

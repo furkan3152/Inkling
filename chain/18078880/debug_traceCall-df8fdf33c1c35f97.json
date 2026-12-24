@@ -1,0 +1,76 @@
+{
+ "method": "debug_traceCall",
+ "params": [
+  {
+   "from": "0x13e382dfe53207e9ce2eeeab330f69da2794179e",
+   "to": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+   "gas": "0x16440",
+   "value": "0x0",
+   "data": "0x395093510000000000000000000000004c10a462cd1e639da8a062ae8a33a23401120ab100000000000000b88e282822ab5ed106947c1c60af583c1741a38e858de00000"
+  },
+  "0x113dca0",
+  {
+   "tracer": "callTracer",
+   "tracerConfig": {
+    "withLog": true
+   }
+  }
+ ],
+ "answer": {
+  "from": "0x13e382dfe53207e9ce2eeeab330f69da2794179e",
+  "gas": "0x16440",
+  "gasUsed": "0x1029b",
+  "to": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+  "input": "0x395093510000000000000000000000004c10a462cd1e639da8a062ae8a33a23401120ab100000000000000b88e282822ab5ed106947c1c60af583c1741a38e858de00000",
+  "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+  "calls": [
+   {
+    "from": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+    "gas": "0xee19",
+    "gasUsed": "0x2047",
+    "to": "0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc",
+    "input": "0xbe00bbd8f1f3eb40f5bc1ad1344716ced8b8a0431d840b5783aea1fd01786bc26f35ac0f3ca7c3e38968823ccb4c78ea688df41356f182ae1d159e4ee608d30d68cef320",
+    "output": "0x00000000000000000000000017144556fd3424edc8fc8a4c940b2d04936d17eb",
+    "calls": [
+     {
+      "from": "0xb8ffc3cd6e7cf5a098a1c92f48009765b24088dc",
+      "gas": "0xb263",
+      "gasUsed": "0xb04",
+      "to": "0x2b33cf282f867a7ff693a66e11b0fcc5552e4425",
+      "input": "0xbe00bbd8f1f3eb40f5bc1ad1344716ced8b8a0431d840b5783aea1fd01786bc26f35ac0f3ca7c3e38968823ccb4c78ea688df41356f182ae1d159e4ee608d30d68cef320",
+      "output": "0x00000000000000000000000017144556fd3424edc8fc8a4c940b2d04936d17eb",
+      "value": "0x0",
+      "type": "DELEGATECALL"
+     }
+    ],
+    "value": "0x0",
+    "type": "CALL"
+   },
+   {
+    "from": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+    "gas": "0x9ebb",
+    "gasUsed": "0x6389",
+    "to": "0x17144556fd3424edc8fc8a4c940b2d04936d17eb",
+    "input": "0x395093510000000000000000000000004c10a462cd1e639da8a062ae8a33a23401120ab100000000000000b88e282822ab5ed106947c1c60af583c1741a38e858de00000",
+    "output": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "logs": [
+     {
+      "address": "0xae7ab96520de3a18e5e111b5eaab095312d7fe84",
+      "topics": [
+       "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
+       "0x00000000000000000000000013e382dfe53207e9ce2eeeab330f69da2794179e",
+       "0x0000000000000000000000004c10a462cd1e639da8a062ae8a33a23401120ab1"
+      ],
+      "data": "0x00000000000000b88e282822ab5ed106947c1c60af583c1741a38e858de00000",
+      "position": "0x0",
+      "index": "0x0"
+     }
+    ],
+    "value": "0x0",
+    "type": "DELEGATECALL"
+   }
+  ],
+  "value": "0x0",
+  "type": "CALL"
+ }
+}

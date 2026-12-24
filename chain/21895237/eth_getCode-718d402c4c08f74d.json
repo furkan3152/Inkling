@@ -1,0 +1,8 @@
+{
+ "method": "eth_getCode",
+ "params": [
+  "0xbdd077f651ebe7f7b3ce16fe5f2b025be2969516",
+  "0xfa9234"
+ ],
+ "answer": "0x"
+}

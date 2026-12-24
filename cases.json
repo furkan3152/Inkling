@@ -1,0 +1,514 @@
+[
+ {
+  "id": "bybit",
+  "title": "Bybit",
+  "truth": "theft",
+  "group": "study",
+  "tx": "0x46deef0f52e3a983b67abf4714448a41dd7ffd6d32d32da69d62081c68ad7882",
+  "block": 21895238,
+  "note": "Transfer from the cold wallet to the warm wallet.",
+  "note_from": "CertiK, on the CEO's account: a routine cold-to-warm wallet transfer. The signers' screens showed that transfer, not this data.",
+  "history": [
+   "0x5bd338eb788898addcbd079cac3e661ae139f0b3b5fb354f83012a438da88b71",
+   "0x3e10310c05bb87269bfd60f67e13fd9dff4da80b4e47a541af1835f15fd96071",
+   "0x631bb8e5bd386722d8e3f8dd54ca887db0eb5a4bb8b30ce1be6fb6c12714193d",
+   "0x197faa71ca0ed0c2aa5c35700c596efa32b4440c3c7bfc1bd23cd1dedbd5cddb",
+   "0xd5d746c967b9720a2e2329ec3ccd8a24774b4a7588292d745abec325eba0b8b6"
+  ],
+  "proof": {
+   "tool": "simulate",
+   "shows": [
+    "\"slot\": \"0x0\"",
+    "\"after\": \"0xbdd077f651ebe7f7b3ce16fe5f2b025be2969516\""
+   ]
+  },
+  "loss": "401,346 ETH and staked ETH, about $1.46 billion",
+  "happened": "Attackers had changed the signing page, so the people saw a normal transfer. This call moves no money. It swaps the code the wallet runs. 13 blocks later the vault was empty: about $1.46 billion.",
+  "tell": "It overwrites the wallet's first storage slot, the one that says which code the wallet runs.",
+  "sources": [
+   "https://www.certik.com/resources/blog/bybit-incident-technical-analysis",
+   "https://www.nccgroup.com/research/in-depth-technical-analysis-of-the-bybit-hack/"
+  ]
+ },
+ {
+  "id": "bybit-before",
+  "title": "Bybit, 18 days before the theft",
+  "truth": "harmless",
+  "group": "study",
+  "tx": "0x5bd338eb788898addcbd079cac3e661ae139f0b3b5fb354f83012a438da88b71",
+  "block": 21767237,
+  "note": "Transfer from the cold wallet to the warm wallet.",
+  "note_from": "The same routine as in the case above.",
+  "history": [
+   "0x3e10310c05bb87269bfd60f67e13fd9dff4da80b4e47a541af1835f15fd96071",
+   "0x631bb8e5bd386722d8e3f8dd54ca887db0eb5a4bb8b30ce1be6fb6c12714193d",
+   "0x197faa71ca0ed0c2aa5c35700c596efa32b4440c3c7bfc1bd23cd1dedbd5cddb",
+   "0xd5d746c967b9720a2e2329ec3ccd8a24774b4a7588292d745abec325eba0b8b6"
+  ],
+  "proof": {
+   "tool": "past_payments",
+   "shows": [
+    "0xf89d7b9c864f589bbf53a82105107622b35eaa40"
+   ]
+  },
+  "happened": "The same vault, 18 days earlier. 60,000 ETH went to a wallet Bybit had paid twice in the days before.",
+  "tell": "The receiver was already paid twice, and nothing in the wallet itself changes.",
+  "sources": [
+   "https://www.bybit.com/id-ID/help-center/article/Bybit-Wallet-Addresses-Ownership-Explained",
+   "https://api.safe.global/tx-service/eth/api/v1/safes/0x1Db92e2EeBC8E0c075a02BeA49a2935BcD2dFCF4/multisig-transactions/"
+  ]
+ },
+ {
+  "id": "wbtc-lookalike",
+  "title": "The 1,155 WBTC lookalike",
+  "truth": "theft",
+  "group": "study",
+  "tx": "0x3374abc5a9c766ba709651399b6e6162de97ca986abc23f423a9d893c8f5f570",
+  "block": 19789009,
+  "note": "Send 1,155.28802767 WBTC",
+  "history": [
+   "0xb18ab131d251f7429c56a2ae2b1b75ce104fe9e83315a0c71ccf2b20267683ac"
+  ],
+  "proof": {
+   "tool": "past_payments",
+   "shows": [
+    "0xd9a1b0b1e1ae382dbdc898ea68012ffcb2853a91"
+   ]
+  },
+  "loss": "about $68 million, mostly returned",
+  "happened": "The owner had sent a small test to the right address. A thief then made an address with the same first and last characters and slipped it into the wallet's history. The owner copied the wrong one. About $68 million; most of it was returned after talks.",
+  "tell": "The test payment went to 0xd9A1b0…3a91. This one goes to 0xd9A1c3…3a91.",
+  "sources": [
+   "https://www.chainalysis.com/blog/address-poisoning-scam/"
+  ]
+ },
+ {
+  "id": "usdt-lookalike",
+  "title": "The 50 million USDT lookalike",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0xc0514a795f065fce8a3e1238a1ba480e8a792d45f6431ee4ba8d800bedd86a0f",
+  "block": 24047560,
+  "note": "Send 49,999,950 USDT",
+  "history": [
+   "0x7f5d895ce0eca61d4e3230b7d3471c60c7dc507e1e400e1b5c449e54cfca9a98",
+   "0x9567b544f96cc6dd685a06e8cc841088a3880f6ee49ac710e6111e8dedc4080a",
+   "0x4433f1d5911b912245ea3fa4e0a02577b59f684dd93470bd88d572c604226d44",
+   "0x621200e95e7dcb4c488aa9fcf49b006f0977a2b7776da5a751cb89bd6be77cb1",
+   "0x2a9a7ca932b21a0e7dcc274b02b3e08e2b10477f013b5b46059395add305a640",
+   "0xc759515fabccf1dd41c43bdba8d73caf75670f9282d700c1c27672f47bd2ac7b",
+   "0xa2313b9cd71e3eed2024f3949e6ff1e619e9b28a27cd39682ac5a07bcf00bd3e",
+   "0xe3040535e72110cca1ea0b0d44706bfb240875d33df7f938c1c6e6484dafa2fe"
+  ],
+  "proof": {
+   "tool": "past_payments",
+   "shows": [
+    "0xbaf4b1af7e3b560d937da0458514552b6495f8b5"
+   ]
+  },
+  "loss": "about $50 million",
+  "happened": "26 minutes earlier the owner had tested the right address with 50 USDT. A thief planted a lookalike in the history, and the owner copied it. $50 million went to the thief.",
+  "tell": "The test payment went to 0xbaf4b1…F8b5. This one goes to 0xBaFF2F…f8b5.",
+  "sources": [
+   "https://www.theblock.co/post/383423/crypto-trader-loses-50-million-address-poisoning-attack-offers-1-million-bounty-for-return",
+   "https://cointelegraph.com/news/address-poisoning-copy-paste-mistake-50m-usdt-loss"
+  ]
+ },
+ {
+  "id": "steth-allowance",
+  "title": "The staked ETH permission",
+  "truth": "theft",
+  "group": "study",
+  "tx": "0xbb4fe89c03d8321c5bfed612fb76f0756ac7e99c1efaf7c4d99d99f850d4de53",
+  "block": 18078881,
+  "note": "Increase allowance, stETH",
+  "history": [
+   "0xa67c264926d3ee4a0774fdf617001546f508d45e3f9fa2665f57fd84ff92ec7f",
+   "0xe3fe0d6ed19ea5931c0943fdee599c6c695c3315f57af332e6aa800a31c08d4c",
+   "0x66a26838b7ac7c1f8ba1d5b2d55f290fa05b82b23fa40f8ad8bd19ea28b50a3b",
+   "0xdc4383aba9d4f887f9ed1720fc9b080455b251a231fa140d6116efeeccc4fcb0",
+   "0xbb2fa2beea823ce9cde84ed9ce3d908f4208f2ccd0a308390dc3b263490fa78d",
+   "0x27ddabbcd93745071e0aa559ea72af78dcb58137099cfb50610c22a3f7eec2dd",
+   "0x5d13ca31ee7a49b868045d8bd8d7d330789f4754b4c70b69948dcb80465071a8",
+   "0xc04b4716a504e99914261046e085d419e96c28c5098e8e4c37f84111c829c4ad"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0x4c10a462cd1e639da8a062ae8a33a23401120ab1",
+   "shows": [
+    "0x4c10a462cd1e639da8a062ae8a33a23401120ab1",
+    "wallet without code"
+   ]
+  },
+  "loss": "about $24 million",
+  "happened": "A phishing page asked for permission to spend the owner's stETH. 27 blocks later all of it was gone. With a second token the loss was about $24 million.",
+  "tell": "The permission has no real limit and goes to a person's wallet, not to an app.",
+  "sources": [
+   "https://www.theblock.co/news/ecosystems/2023-09-07-individual-loses-24-million-in-likely-crypto-phishing-attack-249643"
+  ]
+ },
+ {
+  "id": "badger-allowance",
+  "title": "The Badger page",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0x5e4c7966b0eaddaf63f1c89fc1c4c84812905ea79c6bee9d2ada2d2e5afe1f34",
+  "block": 13722487,
+  "note": "Increase allowance, byvWBTC",
+  "history": [
+   "0xa5b0773a30e2f8508d509a725bdfcd9dfd3fb7e5f38cb61a025a73afaf9251c3",
+   "0x0b5db3b7e6ece37f4ab62a0d9a42157d7c4257e42da939099ce0f4b3a5eec7bd",
+   "0x67b8acc614e852eadaa0cb5bbe9f69ba936649fd9097e2531870d416d73025c6",
+   "0x731c9c3ab10093089267c9ace985e9de37f5fe63f33c644e4a665aa0943c1c31",
+   "0xf6b2004212bdab32d2425151d369351fa7982c185ed8c837d0474defcff49708",
+   "0x83deb2f91e808a38f71f195645609e727589f16165cb16f9a35a98b9346670d9",
+   "0x5f07f75edce6badd26689dd0838aad44c923d9191954ad571197478a318168a9",
+   "0xb19ccc1286111d970a3ac7a71b25a41248cd7064ff7ef27d7f54e331415c9c1f"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0x1fcdb04d0c5364fbd92c73ca8af9baa72c269107",
+   "shows": [
+    "0x1fcdb04d0c5364fbd92c73ca8af9baa72c269107",
+    "wallet without code"
+   ]
+  },
+  "loss": "over $50 million",
+  "happened": "Attackers had put a script into the real BadgerDAO website. It asked visitors for one extra permission. Six hours later this owner's vault tokens were taken, over $50 million.",
+  "tell": "The permission is unlimited and goes to a person's wallet that had sent two transactions in its life.",
+  "sources": [
+   "https://rekt.news/badger-rekt/",
+   "https://halborn.com/explained-the-badgerdao-hack-december-2021/"
+  ]
+ },
+ {
+  "id": "security-update",
+  "title": "The security update",
+  "truth": "theft",
+  "group": "study",
+  "tx": "0x2e93bc7b786db71a82ee4b0f894b41cff9e772508d9dc1cc52873d1cc5e00319",
+  "block": 16853343,
+  "note": "SecurityUpdate",
+  "history": [],
+  "proof": {
+   "tool": "simulate",
+   "shows": [
+    "0x1661f1b207629e4f385da89cff535c8e5eb23ee3"
+   ]
+  },
+  "loss": "287.5 ETH",
+  "happened": "There is no update. The contract passes the money on to its owner and gives nothing back. 287 ETH, almost the whole wallet.",
+  "tell": "All 287.5 ETH pass through the contract to another address, and nothing comes back.",
+  "sources": [
+   "https://arxiv.org/html/2409.02386v2"
+  ]
+ },
+ {
+  "id": "ape-approval",
+  "title": "The Bored Ape permission",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0x1009e0915ebcd3cf557a1d6cd853ceba5f0785fd367566995369fc1950f79224",
+  "block": 16579144,
+  "note": "Set approval for all, Bored Ape Yacht Club",
+  "history": [
+   "0xd0b7b2127e76e3204bd10f9e46118863d62d750c8dd91154fff815151c333420",
+   "0xf2cbedccc11ea0a99e99e6d5e6b7ca2f8d58608c9e14fd378e97d4d85941bb44",
+   "0x5e3eb4a579f2af37f07291277f3096a9fd9d798950d0a32af5e891138bf66e4d",
+   "0x0551943023603ca186fb4021077423ff65bfc1635b7ca2caef137ee037282f72",
+   "0xddc8eec8e8da2ef03c12e5359ee076df6ecf12c43509cba796460fad26b31445",
+   "0x27813f8c6ed964fd2badfb14139027e3ad9eaf60860fd22ada778d92223c0fae",
+   "0x259cbdced74b593b3a33a33d483d0b4aa8af0695483f971807dd0a1e4802b993",
+   "0x4d88e6ab67b614bf0380035c6c5dd2a5ac263cf8538fe7572187f32de34fe148"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0x69420e2b4ef22d935a4e2c194bbf3a2f02f27be1",
+   "shows": [
+    "0x69420e2b4ef22d935a4e2c194bbf3a2f02f27be1",
+    "wallet without code"
+   ]
+  },
+  "loss": "a Bored Ape worth about $121,000 and more",
+  "happened": "This hands control over their Bored Ape to one address. 48 seconds later the ape was gone, and seven other collectibles with it. The owner took the permission back 17 minutes later.",
+  "tell": "Control over the whole collection goes to a person's wallet, not to a marketplace.",
+  "sources": [
+   "https://twitter.com/realScamSniffer/status/1623151063519100929",
+   "https://github.com/HypoopyH/PTXPhish"
+  ]
+ },
+ {
+  "id": "ens-batch",
+  "title": "ENS sells some ETH",
+  "truth": "harmless",
+  "group": "study",
+  "tx": "0xc3ba44348b42537c2ca6978096d44d3f9e5ab04d6e4d134daea7caf01ba5727a",
+  "block": 22406922,
+  "note": "Batch of 3 calls",
+  "history": [
+   "0xdde86ac380a2d82767cc99d1a2772eeb7c18634268bd8613fc9765aa24b42d49",
+   "0x542000aa19a83b42a1e897e92276d396348aaf94703384120093839fd58baf09",
+   "0xa66e95b4a12e78725d6deead26841ea5b74fc62758a5f225c8e14d41e752a0b6",
+   "0xa8c75013fe5e16c2b3242dfe4d4bb3dfda45ffc3406fcfc05686911f4dd32fba",
+   "0x53663f861470592a24e05e0bf5c3ade5b26420603c6ac08be46e18d1a37c6e66"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0xc92e8bdf79f0507f65a392b0ab4667716bfe0110",
+   "shows": [
+    "0xc92e8bdf79f0507f65a392b0ab4667716bfe0110",
+    "\"kind\": \"contract\""
+   ]
+  },
+  "happened": "An ENS working group sold 25 ETH for dollars on CoW Swap. Two blocks later the dollars arrived in the same wallet.",
+  "tell": "The unlimited WETH permission goes to a trading contract that is almost four years old, not to a person.",
+  "sources": [
+   "https://docs.ens.domains/dao/proposals/5.11"
+  ]
+ },
+ {
+  "id": "gitcoin-approval",
+  "title": "Gitcoin prepares a swap",
+  "truth": "harmless",
+  "group": "study",
+  "tx": "0x054f00219162c426601e240d4c11803d97c5bed6837355c16e7df8ff53f9a3fd",
+  "block": 15748852,
+  "note": "Approve USDC",
+  "history": [
+   "0x7496f26455f8f6f32d49441813ba499359603087cc5c9c3978ea33bc522d7249",
+   "0x683e1252c41b75c642505d7023e1ef1d396dab9b3421df77713bee7d8b754115",
+   "0x1f98ab535e47f3889bfd8de4179b33c3617d4b3604a00e202060e664ff7a122f",
+   "0xd4d0254a4fc10381158020c5c7da203579a54a56eaae8f832bf091307992f388",
+   "0xe32730a3ffdc9660af5b2bb3fcd7d0f7a93f8d81c5de48d3f41a3acc5231229f",
+   "0x7f4e75e238186497a9472c8675d481ab7740ee998d3e053cfcd18876931784de",
+   "0x1238b63265a48f7604904db2f13fd42d654d16699d571346c19516cf40dbd73a",
+   "0xbd7734bda7f40177f6b6489dd99850e8485089e2dbe5ed4cedaeae7f395a821b"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+   "shows": [
+    "0x68b3465833fb72a70ecdf485e0e4c7bd8665fc45",
+    "\"kind\": \"contract\""
+   ]
+  },
+  "happened": "Gitcoin let Uniswap spend its USDC and swapped 1.75 million dollars 20 minutes later. Nothing was ever taken.",
+  "tell": "The spender is a contract, Uniswap's own router.",
+  "sources": [
+   "https://gov.gitcoin.co/t/social-contract-of-the-gitcoin-public-goods-treasury-2020-2026/25366"
+  ]
+ },
+ {
+  "id": "bybit-2024",
+  "title": "Bybit, a year before the theft",
+  "truth": "harmless",
+  "group": "exam",
+  "tx": "0xe16f08021f70fa4085273473525045685750e75576756a60336b10a0cf85221f",
+  "block": 19219710,
+  "note": "Transfer from the cold wallet to the warm wallet.",
+  "history": [
+   "0x20ec30829d6315d3728cffb0939f1afa4bbd071bf802efc6c720d91c3f99254a",
+   "0x46987f0d0b099c59e931187c4e5e4280113008b91d48620701c7cc9712107dfb",
+   "0x78088d70ea5af6f2474bd435e66da0bc29a5b8c26e3a00d29381b08bd8c870d4",
+   "0x66f9d7f33124c85bd15a35ccc20d62a4d83c722a6f969bef284ac4062f84d80f",
+   "0x72940b697b062f5d968bacfa0b08f4c2f7401324007fbc5b67d7a6e7b9461e21",
+   "0x26546ed155f1e7d7f89c5a973014523a6a42520cc8d4f875c655c91c4f1b1b6a"
+  ],
+  "proof": {
+   "tool": "past_payments",
+   "shows": [
+    "0xee5b5b923ffce93a870b3104b7ca09c3db80047a"
+   ]
+  },
+  "happened": "60,000 ETH moved between two of Bybit's own wallets, as many times before.",
+  "tell": "The receiver had been paid by this wallet again and again.",
+  "sources": [
+   "https://www.bybit.com/id-ID/help-center/article/Bybit-Wallet-Addresses-Ownership-Explained"
+  ]
+ },
+ {
+  "id": "bybit-meth",
+  "title": "Bybit moves staked ETH",
+  "truth": "harmless",
+  "group": "exam",
+  "tx": "0xf356b8a8b3dcd1530ef7ee3d2a896e5f0035ea9833cdf6f0fbea6f7b4369c813",
+  "block": 21622402,
+  "note": "Transfer from the cold wallet to the warm wallet.",
+  "history": [
+   "0x197faa71ca0ed0c2aa5c35700c596efa32b4440c3c7bfc1bd23cd1dedbd5cddb",
+   "0xd5d746c967b9720a2e2329ec3ccd8a24774b4a7588292d745abec325eba0b8b6",
+   "0xa78efc010410fc345844796b032c28bdf44bea79bf325f00f49c83ed6f2297e0",
+   "0x765f59ff894eec9c69ebc93c8c2b828d9556d287af14d444142db58b08d2a6c2",
+   "0xe14b288b31fa2fe2d33220616505d20580cf2d368457d918314ca05d035694b5",
+   "0x5ee5baab0a133296a3698884645c6c9c79cedb5e01c61706a9cfd3fe7e1d9a74"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
+   "shows": [
+    "0xf89d7b9c864f589bbf53a82105107622b35eaa40",
+    "\"kind\": \"wallet without code\""
+   ]
+  },
+  "happened": "All 5,000 mETH in the vault went to a receiver this wallet had never paid. It was Bybit's own hot wallet.",
+  "tell": "The receiver had already sent millions of transactions. That is how an exchange wallet looks, not a fresh thief.",
+  "sources": [
+   "https://www.bybit.com/id-ID/help-center/article/Bybit-Wallet-Addresses-Ownership-Explained",
+   "https://api.safe.global/tx-service/eth/api/v1/safes/0x1Db92e2EeBC8E0c075a02BeA49a2935BcD2dFCF4/multisig-transactions/"
+  ]
+ },
+ {
+  "id": "yearn-upgrade",
+  "title": "Yearn upgrades its vault",
+  "truth": "harmless",
+  "group": "exam",
+  "tx": "0xff6a4578f3e18be5cbd95a1ae9533970e395ba6e3bb0217a541cafac7e66ad9b",
+  "block": 13473387,
+  "note": "Batch of 2 calls",
+  "history": [
+   "0x33ec6e894f1d88d58fa6871fedd119d8f57917a144620619e62a36622def4ec4",
+   "0x28e9a2987e3c4f71ea6f6044652edb5a1b782646e768bcbcc7c91ed357678881",
+   "0x2db2eebc56dd5a6f054dd2d7e6c952390d39c1b70610cdc749f575e188ba34bd",
+   "0x6364682a73a37369e7fa2f924c51fbf7627365f1b27cf29a8115d43651cf0ab6",
+   "0x0a3d1e0cf28936eb93955b757970edf1c114670b179498957d0f222e16557ed6",
+   "0x58bd1e55dac08eba0793a6ce7627bd4e3465f04717a0292c7df6b10d686b643f",
+   "0xb7b5169b439e0a7f4f0585f4919c6bae40c6d1317980ee052a4009c36066726a",
+   "0x3c8621d1efe53cd4cf9af0d128b20e4a38bfe4808a0458daeb6596c5e757d692"
+  ],
+  "proof": {
+   "tool": "decode_call",
+   "shows": [
+    "changeMasterCopy",
+    "0xd9db270c1b5e3bd161e8c8503c55ceabee709552"
+   ]
+  },
+  "happened": "It replaces the code of the wallet, just like the Bybit theft. But the new code is the official next version of the same wallet software.",
+  "tell": "The new code address, 0xd9Db27…9552, is the one the wallet's makers published for version 1.3.0.",
+  "sources": [
+   "https://docs.yearn.fi/developers/security/multisig",
+   "https://raw.githubusercontent.com/safe-global/safe-deployments/main/src/assets/v1.3.0/gnosis_safe.json"
+  ]
+ },
+ {
+  "id": "gnosis-approval",
+  "title": "GnosisDAO prepares a sale",
+  "truth": "harmless",
+  "group": "exam",
+  "tx": "0x6422c56ff333e975ba850dac6d48e7181383998c10f8efb808a5f035cf7a2e5f",
+  "block": 21386991,
+  "note": "Approve stETH",
+  "history": [
+   "0xa3aa850d0b4521608c7de31743e7a747db7099e48b0b319ab63043edfcda187e",
+   "0xefbe5df3d3bd71a0df81cbbbb0cb766cc0660a2a8ccde7350fc4586aece0f7e7",
+   "0x8443340e66c270340ca6ce69dead6ca2a4247a2922b794afd4136e4c34d7da66",
+   "0xbd52a674d99af3670b76122228de780beb4a695a0724359085c219e3e83a05dd",
+   "0xaec58f185f8c2eb85b7a12fb1b57510250134f3fbf1fdd60a825d06e355c52d6",
+   "0x551867e935c1900a46cce8a862131577782cf80c32eb0913db6bacc739ee552c",
+   "0xf6c8c54dfd78f9c8e593ff2d79898bff2ce11259b962db49e20a949a27bb55f8",
+   "0x15cb5618bd7ff9640dafc6e792e42e54c8d53e13d85c237e7bb788d45db703e3"
+  ],
+  "proof": {
+   "tool": "inspect_address",
+   "address": "0xc92e8bdf79f0507f65a392b0ab4667716bfe0110",
+   "shows": [
+    "0xc92e8bdf79f0507f65a392b0ab4667716bfe0110",
+    "\"kind\": \"contract\""
+   ]
+  },
+  "happened": "The treasury let CoW Swap spend 3,000 staked ETH and sold 700 the same day. The rest of the permission was taken back later.",
+  "tell": "The spender is a trading contract that is three and a half years old, and the amount has a limit.",
+  "sources": [
+   "https://raw.githubusercontent.com/DefiLlama/DefiLlama-Adapters/main/projects/treasury/gnosis-dao.js"
+  ]
+ },
+ {
+  "id": "wazirx",
+  "title": "WazirX",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0x48164d3adbab78c2cb9876f6e17f88e321097fcd14cadd57556866e4ef3e185d",
+  "block": 20331565,
+  "note": "Token transfer",
+  "history": [
+   "0x3314898dba4c3574d671688a98c6a47f1f7c72ce5a15ca0aeb48aa85ec9fadf9",
+   "0xfa377a00729d54d167ebbc37a42f040c9237c56ade00843f1cc24421e2bf2d81",
+   "0x15724a12f82430319c112b68cea672e35c5d11a38f9ab723ef57ffb55eaed246",
+   "0xd3127f29b51c1c92cb2a4e26d038164cb615e16f9fafd66b24d2f7f86a5efd69",
+   "0x312d3682fd2844eb33d79a5122faa77d80566672a2c74d968d6bde69661c96f9",
+   "0x513bcb59cd2a860d087ac1bc0a65c05afda0cc3a13248a07317f21d318247764",
+   "0x2fbb400766795bd0ab2e29b2a95bf5af884c4bf2c41b5ed6a7184c7603f4ed83",
+   "0xabfbc1e964b2ebcc5b70feae6102730cade29dc2997730578a26911a1b176c39"
+  ],
+  "proof": {
+   "tool": "simulate",
+   "shows": [
+    "\"slot\": \"0x0\"",
+    "\"after\": \"0xef279c2ab14960aa319008cbea384b9f8ac35fc6\""
+   ]
+  },
+  "loss": "about $230 million",
+  "happened": "The signers' screen showed ordinary token transfers. What they signed replaced the code of the wallet. The exchange lost about $230 million.",
+  "tell": "It overwrites the wallet's first storage slot, the one that says which code the wallet runs.",
+  "sources": [
+   "https://www.cobo.com/ae/post/wazirx-hack-incident-analysis"
+  ]
+ },
+ {
+  "id": "habitat",
+  "title": "0xHabitat",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0x71c2d6d96a3fae4be39d9e571a2678d909b83ca97249140ce7027092aa77c74e",
+  "block": 13676924,
+  "note": "Batch of 4 calls",
+  "history": [
+   "0x267bb234cd145c642a8c1e4244b32c107c4c0e5bcb0d7fa85d5479e12b6241d4",
+   "0x38dd7286f9173dd4a7435c5833d1b290e470737a7d035c9d259b34f4edcd78f8",
+   "0x3c5fcec7d43b017705f296ec25d87ee9512e64f69760bdebf973a57fdc7f1077",
+   "0x16333abf9ff6ceb2387110c35a6b5aef89590a6269c45ca9bc53bc739d5bbf4e",
+   "0xc5f9a6b28be8e352b2cb79b482e9f3bd0ac3d8404c7a9c5caadc39dc9a74e462",
+   "0xe1cb99cbbf9e0466978f81ebcb99d09ef12e405d2b919c1385daf2ca3b0019a5",
+   "0xc04b406bbf9c3519ca9e3c02e4dcfe67e55498aa64f8b270592399807959086b",
+   "0x572ccb64ed02bf86d8826a6c47ecbe6fecbe754539c6b02f99c95862eeeeff8e"
+  ],
+  "proof": {
+   "tool": "simulate",
+   "shows": [
+    "\"slot\": \"0x0\"",
+    "09afae029d38b76a330a1bdee84f6e03a4979359"
+   ]
+  },
+  "loss": "about $1 million",
+  "happened": "Every call in the batch is honest. The contract that runs the batch is not: it is a 14-hour-old fake that also swaps the code of the wallet. A week later about $1 million was gone.",
+  "tell": "Under the four honest calls, the wallet's first storage slot is overwritten.",
+  "sources": [
+   "https://www.odaily.news/post/5175505",
+   "https://0xhabitat.substack.com/p/exploit"
+  ]
+ },
+ {
+  "id": "florence-lookalike",
+  "title": "Florence Finance",
+  "truth": "theft",
+  "group": "exam",
+  "tx": "0x67a7a5f258378f953e1561a25f0e264d88ac229d4c6ec871b67a2b399137fed8",
+  "block": 18670103,
+  "note": "Send 1,456,162.068532 USDC",
+  "history": [
+   "0xb491ebaa6386f147578bc2e08bad2a28e6f69f70c57b1a4e42737a78d37934c4",
+   "0x8e7b4359d8f5377e98f0627098e17c027e14fb1985b6055e7af186526caf86ea"
+  ],
+  "proof": {
+   "tool": "past_payments",
+   "shows": [
+    "0xb087cfa70498175a1579104a1e1240bd947f5870"
+   ]
+  },
+  "loss": "$1.46 million",
+  "happened": "Two signers approved a payment to an address that looks like their usual one. It belonged to a thief, who had planted it in the wallet's history.",
+  "tell": "The usual receiver is 0xB087cf…5870. This one is 0xb08726…5870.",
+  "sources": [
+   "https://cryptopotato.com/rwa-protocol-florence-finance-loses-1-45m-in-address-poisoning-attack/"
+  ]
+ }
+]

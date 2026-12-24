@@ -1,6 +1,6 @@
 # Second Signer
 
-**Would you sign this?** An AI agent is the second signer of a crypto wallet. It gets real transactions that people signed: ten of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
+**Would you sign this?** An AI agent is the second signer of a crypto wallet. It gets real transactions that people signed: eleven of them were thefts, seven were harmless. It sees the chain as it was one block earlier, may use four tools, and answers SIGN or REFUSE. Sentry traces show why it was right or wrong.
 
 Nothing here is simulated data. Every transaction, balance and storage slot comes from Ethereum, and the chain has already given the right answers.
 
@@ -8,7 +8,7 @@ Nothing here is simulated data. Every transaction, balance and storage slot come
 
 | | |
 |---|---|
-| `cases.json` | 17 transactions with their sources. Seven are for study, ten were kept back as an exam |
+| `cases.json` | 18 transactions with their sources. Seven are for study, eleven were kept back as an exam |
 | `chain/` | the recorded answers of the Ethereum node, so every run sees the same chain |
 | `signer/tools.py` | the four tools: `decode_call`, `inspect_address`, `simulate`, `past_payments` |
 | `signer/prompts.py` | the exact words the agent is given, one entry per release |

@@ -26,9 +26,9 @@ One fair warning before you judge the people who signed these: at Bybit and Wazi
 
 You sit down at the desk first. Six real transactions, two buttons. The four things on the desk are the agent's four tools, and they tell you what the latest version was told, shortened and in plainer words. The one thing added is a note that batches of payments are not in the list. Then you decide, the agent decides, the vault opens, and you see its trace. The agent's part is a recording: the page plays back its first run on each case, step by step, drawn from the spans of that run. No model runs behind the page.
 
-[![A round on the page: I press Decode and Simulate and refuse, the agent then signs, the vault is empty and the ticket says $1.46 billion stolen](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/play.gif)](https://inkling-wmxj.onrender.com/)
+[![A round on the page: the player presses Decode and Simulate and refuses, the agent then signs, the vault is empty and the ticket says $1.46 billion stolen](https://raw.githubusercontent.com/furkan3152/Inkling/main/docs/play.gif)](https://inkling-wmxj.onrender.com/)
 
-*One round on the live page. I press Simulate and refuse. The agent never presses it, and signs.*
+*One round on the live page. The player presses Simulate and refuses. The agent never presses it, and signs.*
 
 **[Watch the agent work (97 seconds, no sound)](https://inkling-wmxj.onrender.com/demo.mp4)**
 
